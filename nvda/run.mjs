@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fetchAll, fetchNews } from './fetch.mjs';
 import { replay, PRIORITY } from './evaluate.mjs';
 import { stochRsi, stochSignal, stochRead, buyGrade } from './stochrsi.mjs';
-import { longTermEvents, longTermRead, longTermSeries } from './longterm.mjs';
+import { longTermRead, longTermSeries } from './longterm.mjs';
 
 const dir = new URL('.', import.meta.url).pathname;
 const round = x => (x === null ? null : Math.round(x * 100) / 100);
@@ -31,7 +31,6 @@ const stoch = { k: round(k.at(-1)), d: round(d.at(-1)), read: stochRead(k, d), s
 const events = [...lineEvents];
 const closedBars = lastBar.live ? data.bars.slice(0, -1) : data.bars;
 const lt = longTermRead(closedBars);
-if (!lastBar.live) events.push(...longTermEvents(data.bars));
 if (signal) events.push({ type: signal, key: `${signal}:${lastBar.date}`, barDate: lastBar.date, close: lastBar.close, low: lastBar.low, high: lastBar.high, line: snapshot.line, distancePct: snapshot.distancePct, k: stoch.k, d: stoch.d });
 events.sort((a, b) => PRIORITY.indexOf(a.type) - PRIORITY.indexOf(b.type));
 for (const e of events) e.grade = buyGrade(e.type, snapshot.phase, stoch.k, stoch.d);

@@ -16,9 +16,6 @@ HEADLINE = {
     "NO_RETEST": ("NO RETEST", RED),
     "BUY_POINT": ("BUY POINT NOW", GREEN), "BREAKOUT_LIVE": ("BREAKING OUT NOW", GREEN),
     "RETEST_FAILING": ("RETEST FAILING NOW", RED),
-    "GOLDEN_CROSS": ("GOLDEN CROSS (long-term)", GREEN), "DEATH_CROSS": ("DEATH CROSS (long-term)", RED),
-    "LT_ABOVE_200": ("BACK ABOVE 200-DAY (long-term)", GREEN), "LT_BELOW_200": ("BELOW 200-DAY (long-term)", RED),
-    "LT_ADD_ZONE": ("LONG-TERM ADD ZONE", GREEN),
     "STOCH_BUY": ("STOCH RSI BUY SIGNAL", GREEN), "STOCH_SELL": ("STOCH RSI SELL SIGNAL", RED),
 }
 K_COLOR, D_COLOR = "#2962ff", "#ff9800"  # TradingView's Stoch RSI colours
@@ -35,11 +32,6 @@ WHY = {
     "SUPPORT_BROKEN": "Daily close {close} is below the 124.50 support (Nov 20 low).\nDowntrend continuing.",
     "NO_RETEST": "15 days after the breakout, price never pulled back to the line ({line}).\nSetup expired: no low-risk entry at the line.",
     "STOCH_BUY": "Stoch RSI %K ({k}) crossed above %D ({d}) coming out of oversold (<20).\nMomentum turning up. Strongest together with a held retest.",
-    "GOLDEN_CROSS": "The 50-day average ({sma50}) crossed above the 200-day ({sma200}).\nLong-term trend turning up.",
-    "DEATH_CROSS": "The 50-day average ({sma50}) crossed below the 200-day ({sma200}).\nLong-term trend weakening.",
-    "LT_ABOVE_200": "Daily close {close} is back above the 200-day average ({sma200}).\nLong-term investors read this as the trend repairing.",
-    "LT_BELOW_200": "Daily close {close} fell below the 200-day average ({sma200}).\nLong-term trend under pressure.",
-    "LT_ADD_ZONE": "Price dipped to {low}, within 2% of the 200-day average ({sma200}), and closed above it at {close}.\nA classic long-term add zone.",
     "STOCH_SELL": "Stoch RSI %K ({k}) crossed below %D ({d}) coming down from overbought (>80).\nMomentum turning down.",
 }
 

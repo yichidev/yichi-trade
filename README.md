@@ -13,7 +13,7 @@ Every 15 min in the US session `.github/workflows/nvda-monitor.yml` checks NVDA 
 - `fetch.mjs` — free data: Nasdaq (verdict data), CNBC (cross-check + today's bar), Finviz chart, Google News headlines
 - `evaluate.mjs` — retest rules; `replay()` re-derives the state from all bars, so runs need no memory
 - `stochrsi.mjs` — Stoch RSI 3/3/14/14 (matches TradingView) and the buy-setup grade
-- `longterm.mjs` — long-term layer: 50/200-day averages, golden/death cross, 200-day add zone
+- `longterm.mjs` — 50/200-day averages, shown on the chart and in messages (no alerts)
 - `alert.mjs` — which messages to send and their text
 - `chart.py` — evidence chart; `notify.sh` — posts via the Slack bot
 - `run.mjs` — one run: `node nvda/run.mjs /tmp/nvda-run` (needs `pip install matplotlib`)

@@ -20,8 +20,8 @@ test('monitor sends each new event once', () => {
   const s = { ...base, events: [held] };
   assert.deepEqual(dueAlerts({ summary: s, sentKeys: [], mode: 'monitor' }), [{ key: held.key, kind: 'event', record: true }]);
   assert.deepEqual(dueAlerts({ summary: s, sentKeys: [held.key], mode: 'monitor' }), []);
-  const two = { ...base, events: [held, { type: 'LT_ADD_ZONE', key: 'LT_ADD_ZONE:2026-12-10' }] };
-  assert.deepEqual(dueAlerts({ summary: two, sentKeys: [held.key], mode: 'monitor' }).map(a => a.key), ['LT_ADD_ZONE:2026-12-10']); // every signal gets its message
+  const two = { ...base, events: [held, { type: 'STOCH_BUY', key: 'STOCH_BUY:2026-12-10' }] };
+  assert.deepEqual(dueAlerts({ summary: two, sentKeys: [held.key], mode: 'monitor' }).map(a => a.key), ['STOCH_BUY:2026-12-10']); // every signal gets its message
 });
 
 test('after the close, one daily message per trading day, even without a signal', () => {
@@ -51,8 +51,8 @@ test('messages are short and say what happened', () => {
   assert.match(ev, /not financial advice/);
   assert.match(ev, /Long-term: 200-day 160.1 \(-17.04%\) · 50-day 165.2/);
   assert.ok(ev.split('\n').length <= 8);
-  const lt = buildMessage({ summary: { ...base, events: [held, { type: 'LT_ADD_ZONE', key: 'LT_ADD_ZONE:2026-12-10' }] }, alert: { kind: 'event', key: 'LT_ADD_ZONE:2026-12-10' }, sentKeys: [] });
-  assert.match(lt, /^\*NVDA 🧺 LONG-TERM ADD ZONE\*/); // title follows the alert's own event
+  const second = buildMessage({ summary: { ...base, events: [held, { type: 'STOCH_BUY', key: 'STOCH_BUY:2026-12-10' }] }, alert: { kind: 'event', key: 'STOCH_BUY:2026-12-10' }, sentKeys: [] });
+  assert.match(second, /^\*NVDA 🟢 STOCH RSI BUY SIGNAL\*/); // title follows the alert's own event
 
   const quiet = buildMessage({ summary: afterClose, alert: { kind: 'daily', key: 'DAILY:2026-12-10' }, sentKeys: ['DAILY:2026-12-09', 'APPROACHING:2026-12-09'] });
   assert.match(quiet, /DAILY CLOSE\* — no signal today/);
