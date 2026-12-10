@@ -17,7 +17,7 @@ Every 15 min in the US session `.github/workflows/nvda-monitor.yml` checks NVDA 
 - `longterm.mjs` — 50/200-day averages, shown on the chart and in messages (no alerts)
 - `alert.mjs` — which messages to send and their text
 - `chart.py` — evidence chart; `notify.sh` — posts via the Slack bot
-- `run.mjs` — one run: `node nvda/run.mjs /tmp/nvda-run` (needs `pip install matplotlib`)
+- `run.mjs` — one run: `node nvda/run.mjs /tmp/nvda-run status`; fetches news/Finviz only when a message is due, then `python3 nvda/chart.py /tmp/nvda-run/run.json out.png` draws the chart
 - Tests: `node --test nvda/*.test.mjs`
 - Secrets/vars: `SLACK_BOT_TOKEN` (secret), `SLACK_CHANNEL` (variable). State: the `nvda-data` branch.
 

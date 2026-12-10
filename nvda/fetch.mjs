@@ -67,7 +67,8 @@ export function todayBarFromCnbc(q, bars, ny) {
   return { date: ny.date, time: sessionOpenUnix(ny.date), open: Number(q.open), high: Math.max(Number(q.high), last), low: Math.min(Number(q.low), last), close: last, live: ny.inSession };
 }
 
-export async function fetchAll(symbol, fromDate, now, finvizOut) {
+// Prices only (runs every 15 min): Nasdaq history + CNBC's live quote, cross-checked against each other.
+export async function fetchPrices(symbol, fromDate, now) {
   const ny = nyNow(now);
   const base = 'https://api.nasdaq.com/api/quote/' + symbol;
   const [hist, cnbc] = await Promise.all([
@@ -80,13 +81,16 @@ export async function fetchAll(symbol, fromDate, now, finvizOut) {
   const q = cnbc.FormattedQuoteResult.FormattedQuote[0];
   const check = crossCheck(bars, Number(q.previous_day_closing), ny.date);
   const live = todayBarFromCnbc(q, bars, ny);
+  return { bars: live ? [...bars, live] : bars, live, check, ny, sources: sourceUrls(symbol) };
+}
 
-  let finviz = null;
-  if (finvizOut) {
-    const res = await fetch(finvizImageUrl(symbol), { headers: { 'User-Agent': UA } });
-    if (res.ok) { const { writeFileSync } = await import('node:fs'); writeFileSync(finvizOut, Buffer.from(await res.arrayBuffer())); finviz = finvizOut; }
-  }
-  return { bars: live ? [...bars, live] : bars, live, check, finviz, ny, sources: sourceUrls(symbol) };
+// Finviz's own chart picture, an independent check; fetched only when a message goes out. Returns the path or null.
+export async function fetchFinviz(symbol, out) {
+  const res = await fetch(finvizImageUrl(symbol), { headers: { 'User-Agent': UA } });
+  if (!res.ok) return null;
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(out, Buffer.from(await res.arrayBuffer()));
+  return out;
 }
 
 // Headlines instead of an AI-picked "reason": Google News RSS, newest first. The reader judges the cause.

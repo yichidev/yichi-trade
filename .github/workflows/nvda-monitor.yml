@@ -42,12 +42,10 @@ jobs:
         if: env.MODE != 'guide'
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5 # preinstalled toolcache, ~1 s; matplotlib is installed only when drawing
         if: env.MODE != 'guide'
         with:
           python-version: "3.12"
-      - run: pip install -q matplotlib
-        if: env.MODE != 'guide'
       - name: Tests
         if: env.MODE != 'guide'
         run: node --test nvda/*.test.mjs
@@ -60,12 +58,15 @@ jobs:
             git archive origin/nvda-data nvda/latest | tar -x -C "$RUNNER_TEMP/pub"
           fi
           cp "$RUNNER_TEMP/pub/nvda/latest/sent-keys.txt" "$RUNNER_TEMP/latest/" 2>/dev/null || touch "$RUNNER_TEMP/latest/sent-keys.txt"
-      - name: Fetch, evaluate, draw
+      - name: Fetch prices, apply rules, decide (extras fetched only when a message is due)
         if: env.MODE != 'guide'
-        run: node nvda/run.mjs "$RUNNER_TEMP/latest" > /dev/null
-      - name: Decide what to send
+        run: node nvda/run.mjs "$RUNNER_TEMP/latest" "$MODE"
+      - name: Draw the chart (only when sending)
         if: env.MODE != 'guide'
-        run: node nvda/alert.mjs "$RUNNER_TEMP/latest" "$MODE"
+        run: |
+          ls "$RUNNER_TEMP"/latest/alert-*.md >/dev/null 2>&1 || { echo "nothing to send, no chart"; exit 0; }
+          pip install -q matplotlib
+          python3 nvda/chart.py "$RUNNER_TEMP/latest/run.json" "$RUNNER_TEMP/latest/nvda_chart.png"
       - name: Post to Slack
         if: env.MODE != 'guide'
         run: |

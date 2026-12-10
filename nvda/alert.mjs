@@ -1,9 +1,6 @@
 // Decides which Slack messages a run sends and writes their text. Plain rules, no AI.
-// CLI: node nvda/alert.mjs <dir> <mode>   reads <dir>/summary.json and <dir>/sent-keys.txt,
-// writes <dir>/alert-<n>.md and <dir>/alert-<n>.key for the workflow to post.
+// Used by run.mjs, which writes alert-<n>.md / .key for the workflow to post.
 // mode: monitor (scheduled) | status (send the current state now) | test-alert (simulated signal).
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 const CLOSE_DONE_MINUTES = 16 * 60 + 5; // 16:05 New York: the daily bar is final
 
@@ -78,16 +75,4 @@ export function buildMessage({ summary, alert, sentKeys }) {
     `• Next: ${(NEXT[s.phase] ?? (() => s.phase))(summary)}`,
     `<${src.nasdaqHistory}|Nasdaq> · <${src.cnbc}|CNBC ${summary.dataCheck.ok ? '✓' : '✗'}> · <${src.finviz}|Finviz> · <${src.tradingview}|TradingView> · _not financial advice_`,
   ].join('\n');
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dir, mode] = process.argv.slice(2);
-  const summary = JSON.parse(readFileSync(`${dir}/summary.json`, 'utf8'));
-  const keysPath = `${dir}/sent-keys.txt`;
-  const sentKeys = existsSync(keysPath) ? readFileSync(keysPath, 'utf8').split('\n').filter(Boolean) : [];
-  dueAlerts({ summary, sentKeys, mode }).forEach((alert, i) => {
-    writeFileSync(`${dir}/alert-${i}.md`, buildMessage({ summary, alert, sentKeys }));
-    writeFileSync(`${dir}/alert-${i}.key`, alert.record ? alert.key : '');
-    console.log(`due: ${alert.key}`);
-  });
 }

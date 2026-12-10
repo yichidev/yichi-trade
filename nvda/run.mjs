@@ -1,16 +1,18 @@
-// One monitor run: fetch data -> replay the retest rules -> draw the evidence chart.
-// Prints a JSON summary (also written to <outDir>/summary.json) for alert.mjs.
-// Usage: node nvda/run.mjs [outDir]
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { fetchAll, fetchNews } from './fetch.mjs';
+// One monitor run: fetch prices -> apply the rules -> decide what is due. Only when a message is due does it
+// fetch the extras (news, Finviz picture) and write the messages; the workflow then draws the chart from run.json.
+// Most 15-minute runs send nothing, so they touch only Nasdaq and CNBC.
+// Usage: node nvda/run.mjs <outDir> <mode>   (reads <outDir>/sent-keys.txt; writes summary.json, run.json, alert-N.md/.key)
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { fetchPrices, fetchFinviz, fetchNews } from './fetch.mjs';
+import { dueAlerts, buildMessage } from './alert.mjs';
 import { replay, PRIORITY } from './evaluate.mjs';
 import { stochRsi, stochSignal, stochRead, buyGrade } from './stochrsi.mjs';
 import { longTermRead, longTermSeries } from './longterm.mjs';
 
 const dir = new URL('.', import.meta.url).pathname;
 const round = x => (x === null ? null : Math.round(x * 100) / 100);
-const outDir = process.argv[2] ?? '/tmp/nvda-run';
+const [outDir, mode] = process.argv.slice(2);
+if (!outDir || !mode) throw new Error('usage: node nvda/run.mjs <outDir> <status|test-alert|monitor>');
 mkdirSync(outDir, { recursive: true });
 
 const config = JSON.parse(readFileSync(dir + 'config.json', 'utf8'));
@@ -18,10 +20,8 @@ const now = Math.floor(Date.now() / 1000);
 // 450 days: Wilder's RSI needs a long warm-up to match TradingView, and the chart shows the 200-day average.
 const fromDate = new Date((now - 450 * 86400) * 1000).toISOString().slice(0, 10);
 
-const data = await fetchAll('NVDA', fromDate, now, `${outDir}/finviz.png`);
+const data = await fetchPrices('NVDA', fromDate, now);
 const { events: lineEvents, snapshot } = replay({ config, bars: data.bars, now });
-// Headlines are context only: a news outage must not stop a price alert, so it is reported, not thrown.
-const news = await fetchNews('NVDA').catch(err => { console.error(`news unavailable: ${err.message}`); return []; });
 
 const { k, d } = stochRsi(data.bars.map(b => b.close));
 const lastBar = data.bars.at(-1);
@@ -35,16 +35,27 @@ if (signal) events.push({ type: signal, key: `${signal}:${lastBar.date}`, barDat
 events.sort((a, b) => PRIORITY.indexOf(a.type) - PRIORITY.indexOf(b.type));
 for (const e of events) e.grade = buyGrade(e.type, snapshot.phase, stoch.k, stoch.d);
 
-const runPath = `${outDir}/run.json`;
-writeFileSync(runPath, JSON.stringify({ config, bars: data.bars, stoch: { ...stoch, kSeries: k, dSeries: d }, longTerm: longTermSeries(data.bars), events, snapshot, now }));
-const chart = `${outDir}/nvda_chart.png`;
-execFileSync(process.env.PYTHON ?? 'python3', [dir + 'chart.py', runPath, chart], { stdio: 'inherit' });
-
-const summary = JSON.stringify({
+const summary = {
   fetchedAt: new Date(now * 1000).toISOString(),
-  events, snapshot, stoch, news, longTerm: lt, dataCheck: data.check,
+  events, snapshot, stoch, news: [], longTerm: lt, dataCheck: data.check,
   lastBar: { date: lastBar.date, open: lastBar.open, high: lastBar.high, low: lastBar.low, close: lastBar.close, live: !!lastBar.live },
-  nyTime: data.ny, files: { chart, finviz: data.finviz }, sources: data.sources,
-}, null, 2);
-writeFileSync(`${outDir}/summary.json`, summary); // input of alert.mjs; also published to the nvda-data branch
-console.log(summary);
+  nyTime: data.ny, sources: data.sources,
+};
+const keysPath = `${outDir}/sent-keys.txt`;
+const sentKeys = existsSync(keysPath) ? readFileSync(keysPath, 'utf8').split('\n').filter(Boolean) : [];
+const due = dueAlerts({ summary, sentKeys, mode });
+
+if (due.length) {
+  // Headlines are context only: a news outage must not stop a price alert, so it is reported, not thrown.
+  summary.news = await fetchNews('NVDA').catch(err => { console.error(`news unavailable: ${err.message}`); return []; });
+  await fetchFinviz('NVDA', `${outDir}/finviz.png`).catch(err => console.error(`finviz unavailable: ${err.message}`));
+  writeFileSync(`${outDir}/run.json`, JSON.stringify({ config, bars: data.bars, stoch: { ...stoch, kSeries: k, dSeries: d }, longTerm: longTermSeries(data.bars), events, snapshot, now }));
+  due.forEach((alert, i) => {
+    writeFileSync(`${outDir}/alert-${i}.md`, buildMessage({ summary, alert, sentKeys }));
+    writeFileSync(`${outDir}/alert-${i}.key`, alert.record ? alert.key : '');
+    console.log(`due: ${alert.key}`);
+  });
+} else {
+  console.log('nothing due: skipped news, Finviz and chart');
+}
+writeFileSync(`${outDir}/summary.json`, JSON.stringify(summary, null, 2)); // published to the nvda-data branch
