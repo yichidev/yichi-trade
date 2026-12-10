@@ -115,7 +115,7 @@ def main(run_path, out_path):
         why = (f"Price {snap['price']} is {snap['distancePct']}% from the line ({snap['line']}).\n"
                "Breakout needs a daily close more than 1% above the line.")
     why += f"\nStoch RSI: %K {stoch['k']} / %D {stoch['d']} — {stoch['read']}."
-    ax.text(0.01, 0.97, f"NVDA · {title}\n{why}", transform=ax.transAxes, va="top", ha="left", fontsize=11,
+    ax.text(0.01, 0.97, f"{cfg['name']} · {title}\n{why}", transform=ax.transAxes, va="top", ha="left", fontsize=11,
             color="white", bbox=dict(boxstyle="round,pad=0.5", facecolor="#1e222d", edgecolor=color, linewidth=2))
 
     step = max(len(bars) // 10, 1)
@@ -126,7 +126,7 @@ def main(run_path, out_path):
     ax.set_ylim(min(lo, cfg["support"]) * 0.97, hi + (hi - lo) * 0.38)  # headroom keeps the verdict box off the candles
     ax.legend(loc="lower left", facecolor="#1e222d", edgecolor="#2a2e39", labelcolor="#d1d4dc", fontsize=9)
     stamp = datetime.fromtimestamp(run["now"], timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    fig.text(0.01, 0.01, f"Data: Nasdaq.com (official), previous close cross-checked with CNBC · daily candles · hatched = live bar · {stamp}",
+    fig.text(0.01, 0.01, f"Data: {run.get('dataNote', 'Nasdaq + CNBC')} (previous close cross-checked) · daily candles · hatched = live bar · {stamp}",
              color="#787b86", fontsize=8)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(out_path, facecolor=fig.get_facecolor())

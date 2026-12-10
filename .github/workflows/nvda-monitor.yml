@@ -1,14 +1,17 @@
-# NVDA trend-line retest monitor, all in code (no AI per run):
-# every 15 min in the US session it fetches prices, applies the rules, draws the chart and posts to
-# Slack #money-money-money through the personal bot: each new signal once, plus one message after every close.
-# Run it yourself: Actions -> "NVDA monitor" -> Run workflow (status = current state now, test-alert = simulated signal),
-# or `gh workflow run nvda-monitor.yml -f mode=status`.
-# State (sent keys) and the latest data live on the `nvda-data` branch.
-name: NVDA monitor
+# Trend-line retest monitor for every symbol in nvda/symbols/ (NVDA, SPY, TSMC 2330.TW), all in code (no AI per run):
+# every 15 min in each symbol's own market hours it fetches prices and applies the rules; only when a message is due
+# does it fetch news, draw the chart and post to Slack #money-money-money through the personal bot:
+# each new signal once, plus one message per symbol after every close.
+# Run it yourself: Actions -> "Trade monitor" -> Run workflow (status = current state now, test-alert = simulated signal,
+# guide = rewrite the channel canvas), or `gh workflow run nvda-monitor.yml -f mode=status -f symbol=spy`.
+# State (sent keys, Taiwan price history, latest charts) lives on the `nvda-data` branch, one folder per symbol.
+name: Trade monitor
 
 on:
   schedule:
-    - cron: "*/15 13-21 * * 1-5" # UTC; covers 09:30-16:00 New York plus the after-close message, summer and winter
+    # UTC. 0-6 = Taipei 08:00-14:59 (session 09:00-13:30 + after-close message);
+    # 13-21 = New York 09:30-16:00 + after-close message, summer and winter. Each symbol skips the other market's hours.
+    - cron: "*/15 0-6,13-21 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
@@ -16,6 +19,11 @@ on:
         type: choice
         options: [status, test-alert, guide, monitor]
         default: status
+      symbol:
+        description: "which symbol (all = every file in nvda/symbols)"
+        type: choice
+        options: [all, nvda, spy, tsmc]
+        default: all
 
 permissions:
   contents: write
@@ -27,9 +35,10 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       MODE: ${{ inputs.mode || 'monitor' }}
+      SYMBOL: ${{ inputs.symbol || 'all' }}
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
       SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL }}
       SLACK_CANVAS_ID: ${{ vars.SLACK_CANVAS_ID }}
@@ -49,52 +58,59 @@ jobs:
       - name: Tests
         if: env.MODE != 'guide'
         run: node --test nvda/*.test.mjs
-      - name: Load what was already sent
+      - name: Load state
         if: env.MODE != 'guide'
         run: |
-          mkdir -p "$RUNNER_TEMP/latest" "$RUNNER_TEMP/pub"
+          STATE="$RUNNER_TEMP/pub/state"; echo "STATE=$STATE" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/pub"
           if git ls-remote --exit-code --heads origin nvda-data > /dev/null; then
             git fetch -q origin nvda-data
-            git archive origin/nvda-data nvda/latest | tar -x -C "$RUNNER_TEMP/pub"
+            git archive origin/nvda-data | tar -x -C "$RUNNER_TEMP/pub"
           fi
-          cp "$RUNNER_TEMP/pub/nvda/latest/sent-keys.txt" "$RUNNER_TEMP/latest/" 2>/dev/null || touch "$RUNNER_TEMP/latest/sent-keys.txt"
-      - name: Fetch prices, apply rules, decide (extras fetched only when a message is due)
-        if: env.MODE != 'guide'
-        run: node nvda/run.mjs "$RUNNER_TEMP/latest" "$MODE"
-      - name: Draw the chart (only when sending)
-        if: env.MODE != 'guide'
-        run: |
-          ls "$RUNNER_TEMP"/latest/alert-*.md >/dev/null 2>&1 || { echo "nothing to send, no chart"; exit 0; }
-          pip install -q matplotlib
-          python3 nvda/chart.py "$RUNNER_TEMP/latest/run.json" "$RUNNER_TEMP/latest/nvda_chart.png"
-      - name: Post to Slack
+          # one-time move: NVDA's sent keys from the single-symbol layout
+          if [ -f "$RUNNER_TEMP/pub/nvda/latest/sent-keys.txt" ] && [ ! -f "$STATE/nvda/sent-keys.txt" ]; then
+            mkdir -p "$STATE/nvda"; cp "$RUNNER_TEMP/pub/nvda/latest/sent-keys.txt" "$STATE/nvda/"
+          fi
+          rm -rf "$RUNNER_TEMP/pub/nvda"
+          mkdir -p "$STATE"; touch "$STATE/errors.txt"
+      - name: Run each symbol (fetch prices, decide; news + chart only when sending)
         if: env.MODE != 'guide'
         run: |
-          cd "$RUNNER_TEMP/latest"
-          for m in alert-*.md; do
-            [ -e "$m" ] || { echo "nothing to send"; break; }
-            "$GITHUB_WORKSPACE/nvda/notify.sh" "$m" nvda_chart.png finviz.png
-            key=$(cat "${m%.md}.key"); [ -z "$key" ] || echo "$key" >> sent-keys.txt # recorded only after a successful post
+          ids=$([ "$SYMBOL" = all ] && ls nvda/symbols | sed 's/\.json$//' || echo "$SYMBOL")
+          failed=""; drew=""
+          for id in $ids; do
+            d="$STATE/$id"; mkdir -p "$d"; touch "$d/sent-keys.txt"; rm -f "$d"/alert-* "$d/finviz.png"
+            # one symbol's outage must not silence the others
+            node nvda/run.mjs "$d" "$MODE" "$id" || { failed="$failed $id"; continue; }
+            ls "$d"/alert-*.md >/dev/null 2>&1 || continue
+            [ -n "$drew" ] || { pip install -q matplotlib; drew=1; }
+            rm -f "$d/chart.png"; python3 nvda/chart.py "$d/run.json" "$d/chart.png" || { failed="$failed $id"; continue; }
+            for m in "$d"/alert-*.md; do
+              imgs=("$d/chart.png"); [ -f "$d/finviz.png" ] && imgs+=("$d/finviz.png")
+              nvda/notify.sh "$m" "${imgs[@]}" || { failed="$failed $id"; break; }
+              key=$(cat "${m%.md}.key"); [ -z "$key" ] || echo "$key" >> "$d/sent-keys.txt" # recorded only after a successful post
+            done
+            rm -f "$d"/alert-* "$d/run.json"
           done
+          echo "${failed# }" > "$RUNNER_TEMP/failed.txt"
+          [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
       - name: Tell Slack the run failed
-        if: failure()
+        if: failure() && env.MODE != 'guide'
         run: |
-          key="ERROR:$(TZ=America/New_York date +%F)"
-          if [ "$MODE" != monitor ] || ! grep -qx "$key" "$RUNNER_TEMP/latest/sent-keys.txt"; then
-            printf '*NVDA ⚠️ monitor run failed* (%s) — <%s|run log>. Scheduled failures are reported once a day.' \
-              "$MODE" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$RUNNER_TEMP/fail.md"
+          key="ERROR:$(date -u +%F)"
+          if [ "$MODE" != monitor ] || ! grep -qx "$key" "$STATE/errors.txt"; then
+            printf '*⚠️ Trade monitor run failed* (%s: %s) — <%s|run log>. Scheduled failures are reported once a day.' \
+              "$MODE" "$(cat "$RUNNER_TEMP/failed.txt" 2>/dev/null || echo setup)" \
+              "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$RUNNER_TEMP/fail.md"
             nvda/notify.sh "$RUNNER_TEMP/fail.md"
-            [ "$MODE" != monitor ] || echo "$key" >> "$RUNNER_TEMP/latest/sent-keys.txt"
+            [ "$MODE" != monitor ] || echo "$key" >> "$STATE/errors.txt"
           fi
       - name: Save state to the nvda-data branch
         if: always() && env.MODE != 'guide'
         run: |
-          mkdir -p "$RUNNER_TEMP/pub/nvda/latest"
-          for f in summary.json nvda_chart.png finviz.png sent-keys.txt; do
-            [ -f "$RUNNER_TEMP/latest/$f" ] && cp "$RUNNER_TEMP/latest/$f" "$RUNNER_TEMP/pub/nvda/latest/"
-          done
           cd "$RUNNER_TEMP/pub"
+          rm -rf .git
           git init -q -b nvda-data
           git add -A
-          git -c user.name="nvda bot" -c user.email="actions@users.noreply.github.com" commit -qm "NVDA $MODE $(date -u +%FT%TZ)"
+          git -c user.name="trade bot" -c user.email="actions@users.noreply.github.com" commit -qm "$MODE $SYMBOL $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nvda-data

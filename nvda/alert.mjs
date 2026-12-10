@@ -2,7 +2,7 @@
 // Used by run.mjs, which writes alert-<n>.md / .key for the workflow to post.
 // mode: monitor (scheduled) | status (send the current state now) | test-alert (simulated signal).
 
-const CLOSE_DONE_MINUTES = 16 * 60 + 5; // 16:05 New York: the daily bar is final
+const CLOSE_DONE_AFTER = 5; // minutes after the market's close: the daily bar is final
 
 const HEADLINES = {
   RETEST_HELD: '✅ RETEST SUCCESS', RETEST_FAILED: '❌ RETEST FAILED', BREAKOUT: '🚀 BREAKOUT',
@@ -33,28 +33,28 @@ const NEXT = {
 };
 
 export function dueAlerts({ summary, sentKeys, mode }) {
-  const date = summary.nyTime.date;
+  const date = summary.clock.date;
   if (mode === 'status') return [{ key: `STATUS:${date}`, kind: 'status', record: false }];
   if (mode === 'test-alert') return [{ key: `TEST:${date}`, kind: 'test', record: false }];
   if (mode !== 'monitor') throw new Error(`unknown mode ${mode}`);
 
   const fresh = (key, kind) => (sentKeys.includes(key) ? [] : [{ key, kind, record: true }]);
   if (!summary.dataCheck.ok) return fresh(`MISMATCH:${date}`, 'mismatch');
-  const closed = !summary.nyTime.inSession && summary.nyTime.minutes >= CLOSE_DONE_MINUTES
+  const closed = !summary.clock.inSession && summary.clock.minutes >= summary.clock.close + CLOSE_DONE_AFTER
     && summary.lastBar.date === date && !summary.lastBar.live; // a holiday has no bar for today
   return [...summary.events.flatMap(e => fresh(e.key, 'event')), ...(closed ? fresh(`DAILY:${date}`, 'daily') : [])];
 }
 
 function title(summary, alert, sentKeys) {
   const event = summary.events.find(e => e.key === alert.key) ?? summary.events[0];
-  if (alert.kind === 'mismatch') return `*NVDA ⚠️ DATA MISMATCH* — ${summary.dataCheck.detail}. No verdict this run.`;
-  if (alert.kind === 'test') return `🧪 *TEST — NVDA ${HEADLINES.BUY_POINT}* — ${GRADES.STRONG} (simulated, not a real signal)`;
+  if (alert.kind === 'mismatch') return `*${summary.name} ⚠️ DATA MISMATCH* — ${summary.dataCheck.detail}. No verdict this run.`;
+  if (alert.kind === 'test') return `🧪 *TEST — ${summary.name} ${HEADLINES.BUY_POINT}* — ${GRADES.STRONG} (simulated, not a real signal)`;
   if (alert.kind === 'daily') {
-    const today = sentKeys.filter(k => k.endsWith(`:${summary.nyTime.date}`) && HEADLINES[k.split(':')[0]]);
-    return `*NVDA 📊 DAILY CLOSE* — ${today.length ? `signals today: ${today.map(k => HEADLINES[k.split(':')[0]]).join(', ')}` : 'no signal today'}`;
+    const today = sentKeys.filter(k => k.endsWith(`:${summary.clock.date}`) && HEADLINES[k.split(':')[0]]);
+    return `*${summary.name} 📊 DAILY CLOSE* — ${today.length ? `signals today: ${today.map(k => HEADLINES[k.split(':')[0]]).join(', ')}` : 'no signal today'}`;
   }
-  if (alert.kind === 'event') return `*NVDA ${HEADLINES[event.type]}* — ${GRADES[event.grade] ?? VERDICTS[event.type] ?? ''}`;
-  return `*NVDA ⏳ STATUS — ${summary.snapshot.phase}*${event ? ` — today: ${HEADLINES[event.type]}` : ' — no signal'}`;
+  if (alert.kind === 'event') return `*${summary.name} ${HEADLINES[event.type]}* — ${GRADES[event.grade] ?? VERDICTS[event.type] ?? ''}`;
+  return `*${summary.name} ⏳ STATUS — ${summary.snapshot.phase}*${event ? ` — today: ${HEADLINES[event.type]}` : ' — no signal'}`;
 }
 
 function longTermLine(lt) {
@@ -73,6 +73,6 @@ export function buildMessage({ summary, alert, sentKeys }) {
     longTermLine(summary.longTerm),
     `• News: ${news}`,
     `• Next: ${(NEXT[s.phase] ?? (() => s.phase))(summary)}`,
-    `<${src.nasdaqHistory}|Nasdaq> · <${src.cnbc}|CNBC ${summary.dataCheck.ok ? '✓' : '✗'}> · <${src.finviz}|Finviz> · <${src.tradingview}|TradingView> · _not financial advice_`,
+    [...src.map(x => `<${x.url}|${x.label}${x.check ? (summary.dataCheck.ok ? ' ✓' : ' ✗') : ''}>`), '_not financial advice_'].join(' · '),
   ].join('\n');
 }

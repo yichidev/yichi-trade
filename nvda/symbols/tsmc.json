@@ -1,0 +1,29 @@
+{
+  "id": "tsmc",
+  "name": "TSMC 2330.TW",
+  "symbol": "2330",
+  "market": "tw",
+  "feed": "twse",
+  "tradingview": "TWSE:2330",
+  "cnbc": "2330-TW",
+  "newsQuery": "TSMC 2330 stock",
+  "line": {
+    "note": "Proposed and confirmed 2026-12-10: Oct 6 high -> Dec 2 high, near-touches early Oct and Dec 1",
+    "p1": {
+      "time": 1791248400,
+      "price": 2590
+    },
+    "p2": {
+      "time": 1796173200,
+      "price": 2350
+    }
+  },
+  "support": 1970,
+  "resistance": 2590,
+  "approachPct": 3,
+  "resetApproachPct": 5,
+  "breakoutPct": 1,
+  "retestTouchPct": 1,
+  "failPct": 1,
+  "retestWindowDays": 15
+}

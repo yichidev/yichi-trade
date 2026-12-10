@@ -1,0 +1,29 @@
+{
+  "id": "spy",
+  "name": "SPY",
+  "symbol": "SPY",
+  "market": "us",
+  "feed": "nasdaq",
+  "assetclass": "etf",
+  "tradingview": "AMEX:SPY",
+  "newsQuery": "S&P 500 stock market",
+  "line": {
+    "note": "Proposed and confirmed 2026-12-10: Nov 4 high -> Dec 2 high, near-touches Nov 11-13 and Dec 1",
+    "p1": {
+      "time": 1793802600,
+      "price": 775.64
+    },
+    "p2": {
+      "time": 1796221800,
+      "price": 741.32
+    }
+  },
+  "support": 686.75,
+  "resistance": 781.62,
+  "approachPct": 3,
+  "resetApproachPct": 5,
+  "breakoutPct": 1,
+  "retestTouchPct": 1,
+  "failPct": 1,
+  "retestWindowDays": 15
+}

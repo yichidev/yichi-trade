@@ -7,13 +7,13 @@ const base = {
   snapshot: { phase: 'WAITING', price: 132.82, line: 142.94, distancePct: -7.08, support: 124.5, resistance: 164.35 },
   stoch: { k: 62.13, d: 65.89, read: 'neutral, momentum falling (K below D)' },
   lastBar: { date: '2026-12-10', low: 128.76, close: 132.82, live: true },
-  nyTime: { date: '2026-12-10', minutes: 660, inSession: true },
+  name: 'NVDA', clock: { date: '2026-12-10', minutes: 660, inSession: true, close: 960 },
   news: [{ title: 'Nvidia slides - Bloomberg', url: 'https://ex.com/a' }],
   longTerm: { sma50: 165.2, sma200: 160.1, pctTo200: -17.04, read: 'below the 200-day, 50-day above 200-day (long-term uptrend)' },
-  sources: { nasdaqHistory: 'n', cnbc: 'c', finviz: 'f', tradingview: 't' },
+  sources: [{ label: 'Nasdaq', url: 'n' }, { label: 'CNBC', url: 'c', check: true }, { label: 'Finviz', url: 'f' }, { label: 'TradingView', url: 't' }],
 };
 const held = { type: 'RETEST_HELD', key: 'RETEST_HELD:2026-12-10', grade: 'STRONG' };
-const afterClose = { ...base, lastBar: { ...base.lastBar, live: false }, nyTime: { date: '2026-12-10', minutes: 975, inSession: false } };
+const afterClose = { ...base, lastBar: { ...base.lastBar, live: false }, clock: { date: '2026-12-10', minutes: 975, inSession: false, close: 960 } };
 
 test('monitor sends each new event once', () => {
   assert.deepEqual(dueAlerts({ summary: base, sentKeys: [], mode: 'monitor' }), []);
@@ -61,4 +61,10 @@ test('messages are short and say what happened', () => {
 
   assert.match(buildMessage({ summary: base, alert: { kind: 'test', key: 'TEST:2026-12-10' }, sentKeys: [] }), /^🧪 \*TEST/);
   assert.match(buildMessage({ summary: { ...base, news: [] }, alert: { kind: 'status', key: 'STATUS:2026-12-10' }, sentKeys: [] }), /News: no headlines found/);
+});
+
+test('each symbol uses its own name and market close', () => {
+  const tw = { ...base, name: 'TSMC 2330.TW', lastBar: { ...base.lastBar, live: false }, clock: { date: '2026-12-10', minutes: 13 * 60 + 40, inSession: false, close: 13 * 60 + 30 } };
+  assert.deepEqual(dueAlerts({ summary: tw, sentKeys: [], mode: 'monitor' }).map(a => a.key), ['DAILY:2026-12-10']); // 13:40 Taipei
+  assert.match(buildMessage({ summary: tw, alert: { kind: 'daily', key: 'DAILY:2026-12-10' }, sentKeys: [] }), /^\*TSMC 2330.TW 📊 DAILY CLOSE\*/);
 });

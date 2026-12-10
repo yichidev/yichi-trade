@@ -1,4 +1,14 @@
-# 📘 NVDA monitor — basics
+# 📘 Trade monitor — basics
+
+## 0. What is watched
+
+| Symbol | What | Market hours (Berlin time) | Data |
+|---|---|---|---|
+| NVDA | Nvidia | ~15:30–22:00 | Nasdaq + CNBC |
+| SPY | S&P 500 ETF | ~15:30–22:00 | Nasdaq + CNBC |
+| TSMC 2330.TW | TSMC, Taiwan exchange (TWD) | ~02:00–06:30 | TWSE (official) + CNBC |
+
+Each symbol has its own trend line, its own alerts and its own daily close message. Every message starts with the symbol's name.
 
 ## 1. The buy idea in one line
 A downtrend line is a sloping **ceiling** over a falling price. Buy when price breaks **through** the ceiling, comes back down, and **lands on it like a floor**.
@@ -41,15 +51,15 @@ The **buy point comes from price**. The blue/orange cross only confirms it.
 | Green / red candle | Day closed up / down |
 | Striped candle | Today, still live |
 | Solid blue line | Your downtrend line |
-| Dashed blue line | Support 124.50 |
-| Grey dotted line | Resistance 164.35 |
+| Dashed blue line | Support (recent low) |
+| Grey dotted line | Resistance (recent top) |
 | Purple line | 50-day average (~2½ months) |
 | Yellow line | 200-day average (~1 year) |
 | Blue line, bottom panel | Stoch RSI %K: fast momentum |
 | Orange line, bottom panel | Stoch RSI %D: slow momentum |
 | Below 20 / above 80 | Oversold / overbought |
 
-Picture 2 is Finviz's chart, an independent check of the same data.
+Picture 2 (US symbols only) is Finviz's chart, an independent check of the same data.
 
 ## 5. 50-day vs 200-day (long-term context, no alerts)
 
@@ -61,7 +71,7 @@ Picture 2 is Finviz's chart, an independent check of the same data.
 | Price below both | Weak trend: adding means buying into weakness |
 
 ## 6. Run it yourself
-GitHub → yichidev/yichi-trade → Actions → **NVDA monitor** → Run workflow:
+GitHub → yichidev/yichi-trade → Actions → **Trade monitor** → Run workflow, pick a symbol (or all):
 
 | Mode | What it does |
 |---|---|
@@ -69,6 +79,6 @@ GitHub → yichidev/yichi-trade → Actions → **NVDA monitor** → Run workflo
 | `test-alert` | Sends a simulated alert |
 | `guide` | Rewrites this canvas from nvda/GUIDE.md |
 
-Runs on GitHub every 15 min on US trading days (about 15:30–22:00 Berlin time). It doesn't need your Mac or Claude.
+Runs on GitHub every 15 min during each market's hours. Outside them a symbol fetches nothing. It doesn't need your Mac or Claude.
 
 *Technical analysis, not financial advice.*

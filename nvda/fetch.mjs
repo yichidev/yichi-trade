@@ -1,18 +1,26 @@
-// Fetches everything a run needs from free public sources and cross-checks them.
-// Nasdaq = the data the verdict uses (it matched TradingView to the cent);
-// CNBC = independent check of the previous close; Finviz = independent online chart image.
+// Fetches what a run needs from free public sources and cross-checks them.
+// US: Nasdaq = the data the verdict uses (it matched TradingView to the cent); Taiwan: TWSE, the exchange itself.
+// CNBC = independent check of the previous close; Finviz = independent chart image (US only).
+import { MARKETS, marketNow, sessionOpenUnix as marketOpenUnix } from './markets.mjs';
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
 const MISMATCH_PCT = 0.3;
 
-export const sourceUrls = symbol => ({
-  nasdaqHistory: `https://www.nasdaq.com/market-activity/stocks/${symbol.toLowerCase()}/historical`,
-  nasdaqQuote: `https://www.nasdaq.com/market-activity/stocks/${symbol.toLowerCase()}`,
-  cnbc: `https://www.cnbc.com/quotes/${symbol}`,
-  finviz: `https://finviz.com/quote.ashx?t=${symbol}&p=d`,
-  tradingview: `https://www.tradingview.com/chart/?symbol=NASDAQ%3A${symbol}`,
-  finvizImage: finvizImageUrl(symbol), // Finviz's own image link: Slack can show it inline without us re-hosting it
-});
+export function sourceUrls(cfg) {
+  const tv = { label: 'TradingView', url: `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(cfg.tradingview)}` };
+  if (cfg.feed === 'twse') return [
+    { label: 'TWSE', url: `https://www.twse.com.tw/en/trading/historical/stock-day.html` },
+    { label: 'CNBC', url: `https://www.cnbc.com/quotes/${cfg.cnbc}`, check: true },
+    tv,
+  ];
+  const kind = cfg.assetclass === 'etf' ? 'etf' : 'stocks';
+  return [
+    { label: 'Nasdaq', url: `https://www.nasdaq.com/market-activity/${kind}/${cfg.symbol.toLowerCase()}/historical` },
+    { label: 'CNBC', url: `https://www.cnbc.com/quotes/${cfg.symbol}`, check: true },
+    { label: 'Finviz', url: `https://finviz.com/quote.ashx?t=${cfg.symbol}&p=d` },
+    tv,
+  ];
+}
 
 function finvizImageUrl(symbol) {
   return `https://charts2-node.finviz.com/chart?w=1100&h=520&bw=2&bm=1&bb=1&t=${symbol}&tf=d&s=linear&pm=0&am=0&ct=candle_stick`;
@@ -25,22 +33,12 @@ async function getJson(url) {
 }
 
 const money = s => Number(String(s).replace(/[$,]/g, ''));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const cnbcQuote = async symbol => (await getJson(`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${symbol}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json`)).FormattedQuoteResult.FormattedQuote[0];
 
-// Unix time of 09:30 New York on a calendar date; daily bars are stamped with the session open.
-export function sessionOpenUnix(isoDate) {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const guess = Date.UTC(y, m - 1, d, 9, 30) / 1000;
-  const nyHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hour12: false }).format(new Date(guess * 1000)));
-  return guess + (9 - nyHour) * 3600;
-}
-
-export function nyNow(now) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false })
-    .formatToParts(new Date(now * 1000)).map(x => [x.type, x.value]));
-  const minutes = Number(p.hour) * 60 + Number(p.minute);
-  const weekday = !['Sat', 'Sun'].includes(p.weekday);
-  return { date: `${p.year}-${p.month}-${p.day}`, minutes, inSession: weekday && minutes >= 570 && minutes < 960 };
-}
+// US helpers kept by name: the NVDA tests and the Nasdaq feed use the New York clock.
+export const sessionOpenUnix = isoDate => marketOpenUnix('us', isoDate);
+export const nyNow = now => marketNow('us', now);
 
 export function parseNasdaqHistory(rows) {
   return rows.map(r => {
@@ -50,41 +48,96 @@ export function parseNasdaqHistory(rows) {
   }).sort((a, b) => a.time - b.time);
 }
 
-// CNBC's previous close must equal Nasdaq's close for the same day; otherwise one feed is wrong.
-export function crossCheck(nasdaqBars, cnbcPrevClose, todayNy) {
-  const ref = [...nasdaqBars].reverse().find(b => b.date < todayNy);
-  if (!ref) return { ok: false, detail: 'no Nasdaq bar before today to compare' };
+// CNBC's previous close must equal the main feed's close for the same day; otherwise one feed is wrong.
+export function crossCheck(bars, cnbcPrevClose, today, feed = 'Nasdaq') {
+  const ref = [...bars].reverse().find(b => b.date < today);
+  if (!ref) return { ok: false, detail: `no ${feed} bar before today to compare` };
   const diffPct = Math.abs(cnbcPrevClose - ref.close) / ref.close * 100;
-  return { ok: diffPct <= MISMATCH_PCT, detail: `Nasdaq close ${ref.date} = ${ref.close}, CNBC previous close = ${cnbcPrevClose} (diff ${diffPct.toFixed(2)}%)` };
+  return { ok: diffPct <= MISMATCH_PCT, detail: `${feed} close ${ref.date} = ${ref.close}, CNBC previous close = ${cnbcPrevClose} (diff ${diffPct.toFixed(2)}%)` };
 }
 
-// Nasdaq's daily history lags: today's bar is missing during the session and for a while after
-// the close. CNBC's regular-session fields (not the extended-hours ones) fill the gap.
-export function todayBarFromCnbc(q, bars, ny) {
-  const traded = ny.minutes >= 570 && q.last_time?.startsWith(ny.date) && Number(q.high) > 0;
-  if (!traded || bars.at(-1).date >= ny.date) return null;
-  const last = Number(q.last);
-  return { date: ny.date, time: sessionOpenUnix(ny.date), open: Number(q.open), high: Math.max(Number(q.high), last), low: Math.min(Number(q.low), last), close: last, live: ny.inSession };
+// Daily history lags: today's bar is missing during the session and for a while after the close.
+// CNBC's regular-session fields (not the extended-hours ones) fill the gap.
+export function todayBarFromCnbc(q, bars, clock, market = 'us') {
+  const traded = clock.minutes >= (clock.open ?? MARKETS[market].open) && q.last_time?.startsWith(clock.date) && money(q.high) > 0;
+  if (!traded || bars.at(-1).date >= clock.date) return null;
+  const last = money(q.last);
+  return { date: clock.date, time: marketOpenUnix(market, clock.date), open: money(q.open), high: Math.max(money(q.high), last), low: Math.min(money(q.low), last), close: last, live: clock.inSession };
 }
 
-// Prices only (runs every 15 min): Nasdaq history + CNBC's live quote, cross-checked against each other.
-export async function fetchPrices(symbol, fromDate, now) {
-  const ny = nyNow(now);
-  const base = 'https://api.nasdaq.com/api/quote/' + symbol;
-  const [hist, cnbc] = await Promise.all([
-    getJson(`${base}/historical?assetclass=stocks&fromdate=${fromDate}&todate=${ny.date}&limit=400`),
-    getJson(`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${symbol}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json`),
+// US feed (runs every 15 min): Nasdaq history + CNBC's live quote, cross-checked against each other.
+async function fetchNasdaq(cfg, fromDate, now) {
+  const clock = marketNow('us', now);
+  const [hist, q] = await Promise.all([
+    getJson(`https://api.nasdaq.com/api/quote/${cfg.symbol}/historical?assetclass=${cfg.assetclass}&fromdate=${fromDate}&todate=${clock.date}&limit=400`),
+    cnbcQuote(cfg.symbol),
   ]);
   const rows = hist?.data?.tradesTable?.rows;
   if (!rows?.length) throw new Error('Nasdaq history empty');
   const bars = parseNasdaqHistory(rows);
-  const q = cnbc.FormattedQuoteResult.FormattedQuote[0];
-  const check = crossCheck(bars, Number(q.previous_day_closing), ny.date);
-  const live = todayBarFromCnbc(q, bars, ny);
-  return { bars: live ? [...bars, live] : bars, live, check, ny, sources: sourceUrls(symbol) };
+  const check = crossCheck(bars, money(q.previous_day_closing), clock.date);
+  const live = todayBarFromCnbc(q, bars, clock);
+  return { bars: live ? [...bars, live] : bars, check, clock };
 }
 
-// Finviz's own chart picture, an independent check; fetched only when a message goes out. Returns the path or null.
+// TWSE's English monthly table: [date "2026/12/10", volume, value, open, high, low, close, ...]; "--" = no trade.
+export function parseTwseMonth(json) {
+  if (json?.stat !== 'OK' || !Array.isArray(json.data)) return [];
+  return json.data.filter(r => !String(r[3]).includes('-')).map(r => {
+    const date = r[0].replaceAll('/', '-');
+    return { date, time: marketOpenUnix('tw', date), open: money(r[3]), high: money(r[4]), low: money(r[5]), close: money(r[6]) };
+  });
+}
+
+// Months to fetch: everything since the newest cached bar's month (15 months on a cold start).
+export function twseMonths(cachedBars, today, coldMonths = 15) {
+  const [y, m] = today.split('-').map(Number);
+  const startIso = cachedBars.length ? cachedBars.at(-1).date : null;
+  const months = [];
+  for (let i = coldMonths - 1; i >= 0; i--) {
+    const d = new Date(Date.UTC(y, m - 1 - i, 1));
+    const ym = d.toISOString().slice(0, 7);
+    if (!startIso || ym >= startIso.slice(0, 7)) months.push(ym.replace('-', '') + '01');
+  }
+  return months;
+}
+
+// MIS is TWSE's live board: z = last trade ("-" between trades), o/h/l, d = YYYYMMDD.
+export function todayBarFromMis(mis, cnbcLast, bars, clock) {
+  const date = mis?.d ? `${mis.d.slice(0, 4)}-${mis.d.slice(4, 6)}-${mis.d.slice(6)}` : null;
+  if (date !== clock.date || clock.minutes < clock.open || bars.at(-1)?.date >= date) return null;
+  const last = Number(mis.z) > 0 ? Number(mis.z) : cnbcLast;
+  if (!(last > 0) || !(Number(mis.h) > 0)) return null;
+  return { date, time: marketOpenUnix('tw', date), open: Number(mis.o), high: Math.max(Number(mis.h), last), low: Math.min(Number(mis.l), last), close: last, live: clock.inSession };
+}
+
+// Taiwan feed: official TWSE daily table (cached between runs: only new months are fetched) + MIS live board,
+// cross-checked with CNBC's Taiwan quote. TWSE blocks bursts, so monthly requests are spaced out.
+async function fetchTwse(cfg, now, cache) {
+  const clock = marketNow('tw', now);
+  const byDate = new Map(cache.map(b => [b.date, b]));
+  for (const [i, month] of twseMonths(cache, clock.date).entries()) {
+    if (i) await sleep(2500);
+    for (const b of parseTwseMonth(await getJson(`https://www.twse.com.tw/rwd/en/afterTrading/STOCK_DAY?date=${month}&stockNo=${cfg.symbol}&response=json`))) byDate.set(b.date, b);
+  }
+  const bars = [...byDate.values()].sort((a, b) => a.time - b.time);
+  if (!bars.length) throw new Error('TWSE history empty');
+  const [mis, q] = await Promise.all([
+    getJson(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_${cfg.symbol}.tw&json=1&delay=0`).then(j => j.msgArray?.[0]),
+    cnbcQuote(cfg.cnbc),
+  ]);
+  const check = crossCheck(bars, money(q.previous_day_closing), clock.date, 'TWSE');
+  const live = todayBarFromMis(mis, money(q.last), bars, clock);
+  return { bars: live ? [...bars, live] : bars, check, clock, cache: bars };
+}
+
+// Prices only (runs every 15 min). cache = previously fetched closed bars (Taiwan feed only).
+export async function fetchPrices(cfg, fromDate, now, cache = []) {
+  const data = cfg.feed === 'twse' ? await fetchTwse(cfg, now, cache) : await fetchNasdaq(cfg, fromDate, now);
+  return { ...data, sources: sourceUrls(cfg) };
+}
+
+// Finviz's own chart picture (US symbols only), an independent check; fetched only when a message goes out.
 export async function fetchFinviz(symbol, out) {
   const res = await fetch(finvizImageUrl(symbol), { headers: { 'User-Agent': UA } });
   if (!res.ok) return null;
@@ -94,7 +147,7 @@ export async function fetchFinviz(symbol, out) {
 }
 
 // Headlines instead of an AI-picked "reason": Google News RSS, newest first. The reader judges the cause.
-export const newsFeedUrl = symbol => `https://news.google.com/rss/search?q=${encodeURIComponent(`${symbol} Nvidia stock when:2d`)}&hl=en-US&gl=US&ceid=US:en`;
+export const newsFeedUrl = query => `https://news.google.com/rss/search?q=${encodeURIComponent(`${query} when:2d`)}&hl=en-US&gl=US&ceid=US:en`;
 
 const unescapeXml = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
@@ -108,8 +161,8 @@ export function parseNewsRss(xml, n = 2) {
   return items.sort((a, b) => b.at - a.at).slice(0, n).map(({ title, url }) => ({ title, url }));
 }
 
-export async function fetchNews(symbol) {
-  const res = await fetch(newsFeedUrl(symbol), { headers: { 'User-Agent': UA } });
+export async function fetchNews(query) {
+  const res = await fetch(newsFeedUrl(query), { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`${res.status} from news.google.com`);
   return parseNewsRss(await res.text());
 }

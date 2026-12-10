@@ -1,4 +1,5 @@
-// Decides whether NVDA did something worth a message, relative to the downtrend line.
+import { marketParts, isBarClosed } from './markets.mjs';
+// Decides whether a symbol did something worth a message, relative to its downtrend line.
 // Pure logic, no I/O: evaluate() steps a state machine; replay() re-derives it from all bars on every run.
 //
 // States: WAITING (below line) -> BROKEN_OUT (closed above) -> RETESTING (touched, verdict pending)
@@ -18,33 +19,24 @@ export function lineAt(line, t) {
 const pct = (price, ref) => ((price - ref) / ref) * 100;
 const round = x => Math.round(x * 100) / 100;
 
-function etParts(t) {
-  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-  const p = Object.fromEntries(f.formatToParts(new Date(t * 1000)).map(x => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
-}
-
-export function isBarClosed(bar, now) {
-  const b = etParts(bar.time), n = etParts(now);
-  return b.date < n.date || (b.date === n.date && n.minutes >= 16 * 60);
-}
-
 export function initialState() {
   return { phase: 'WAITING', lastClosedBarTime: 0, approachFlagged: false, supportBroken: false, breakoutTime: null, liveSent: {} };
 }
 
 export function evaluate({ config, state, bars, now }) {
+  const mkt = config.market ?? 'us';
+  const day = t => marketParts(mkt, t);
   if (!Array.isArray(bars) || bars.length === 0) throw new Error('no bars');
   const s = { ...initialState(), ...state };
   const events = [];
   const emit = (type, bar, t, extra = {}) => {
     const line = lineAt(config.line, t);
-    events.push({ type, barDate: etParts(bar.time).date, close: bar.close, low: bar.low, high: bar.high, line: round(line), distancePct: round(pct(bar.close, line)), ...extra });
+    events.push({ type, barDate: day(bar.time).date, close: bar.close, low: bar.low, high: bar.high, line: round(line), distancePct: round(pct(bar.close, line)), ...extra });
   };
 
   const sorted = [...bars].sort((a, b) => a.time - b.time);
   // Closed bars newer than the last one processed: catches up after missed runs (Mac asleep).
-  for (const bar of sorted.filter(b => isBarClosed(b, now) && b.time > s.lastClosedBarTime)) {
+  for (const bar of sorted.filter(b => isBarClosed(mkt, b, now) && b.time > s.lastClosedBarTime)) {
     const t = bar.time + SESSION_SECONDS;
     const line = lineAt(config.line, t);
     const touched = bar.low <= line * (1 + config.retestTouchPct / 100);
@@ -79,10 +71,10 @@ export function evaluate({ config, state, bars, now }) {
 
   // Live alerts on the bar still trading, each at most once per day.
   const live = sorted[sorted.length - 1];
-  if (!isBarClosed(live, now)) {
+  if (!isBarClosed(mkt, live, now)) {
     const line = lineAt(config.line, now);
     const dist = pct(live.close, line);
-    const today = etParts(now).date;
+    const today = day(now).date;
     const once = type => {
       if (s.liveSent[type] === today) return;
       s.liveSent = { ...s.liveSent, [type]: today };
@@ -113,8 +105,9 @@ export const PRIORITY = ['RETEST_HELD', 'RETEST_FAILED', 'BREAKOUT', 'SUPPORT_BR
 export function replay({ config, bars, now }) {
   const start = { ...initialState(), lastClosedBarTime: config.line.p1.time - 1 };
   const { events, snapshot } = evaluate({ config, state: start, bars, now });
+  const day = t => marketParts(config.market ?? 'us', t);
   const newest = bars.reduce((a, b) => (b.time > a.time ? b : a));
-  const latestDate = etParts(newest.time).date;
+  const latestDate = day(newest.time).date;
   const current = events
     .filter(e => e.barDate === latestDate)
     .map(e => ({ ...e, key: `${e.type}:${e.barDate}` }))
