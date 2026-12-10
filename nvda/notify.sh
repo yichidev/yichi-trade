@@ -17,8 +17,11 @@ slack() { # method, then curl args; fails loudly on {"ok":false}
 files='[]'
 for f in "$@"; do
   [ -s "$f" ] || continue
-  r=$(slack files.getUploadURLExternal -F "filename=$(basename "$f")" -F "length=$(wc -c < "$f")")
-  curl -sf -o /dev/null -F "file=@$f" "$(jq -r .upload_url <<<"$r")"
+  # An alert without pictures beats no alert: on an upload problem, send the text alone.
+  if ! r=$(slack files.getUploadURLExternal -F "filename=$(basename "$f")" -F "length=$(wc -c < "$f")") \
+     || ! curl -sf -o /dev/null -F "file=@$f" "$(jq -r .upload_url <<<"$r")"; then
+    echo "image upload failed, sending text only" >&2; files='[]'; break
+  fi
   files=$(jq -c --arg id "$(jq -r .file_id <<<"$r")" --arg t "$(basename "$f" .png)" '. + [{id:$id,title:$t}]' <<<"$files")
 done
 
