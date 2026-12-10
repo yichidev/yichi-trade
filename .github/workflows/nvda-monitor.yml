@@ -32,6 +32,7 @@ jobs:
       MODE: ${{ inputs.mode || 'monitor' }}
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
       SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL }}
+      SLACK_CANVAS_ID: ${{ vars.SLACK_CANVAS_ID }}
     steps:
       - uses: actions/checkout@v4
       - name: Post the guide
