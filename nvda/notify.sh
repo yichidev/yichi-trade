@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Posts one message to Slack through the personal-workspace bot, with the given images attached as real pictures.
+# A bot's message notifies the user (messages posted as the user never do).
+# Usage: notify.sh <message.md> [image.png ...]   env: SLACK_BOT_TOKEN, SLACK_CHANNEL
+set -euo pipefail
+msg="$1"; shift
+: "${SLACK_BOT_TOKEN:?missing}"; : "${SLACK_CHANNEL:?missing}"
+
+slack() { # method, then curl args; fails loudly on {"ok":false}
+  local out; out=$(curl -s -H "Authorization: Bearer $SLACK_BOT_TOKEN" "https://slack.com/api/$1" "${@:2}")
+  [ "$(jq -r .ok <<<"$out")" = true ] || { echo "Slack $1 failed: $(jq -c '{error,needed}' <<<"$out")" >&2; exit 1; }
+  echo "$out"
+}
+
+files='[]'
+for f in "$@"; do
+  [ -s "$f" ] || continue
+  r=$(slack files.getUploadURLExternal -F "filename=$(basename "$f")" -F "length=$(wc -c < "$f")")
+  curl -sf -o /dev/null -F "file=@$f" "$(jq -r .upload_url <<<"$r")"
+  files=$(jq -c --arg id "$(jq -r .file_id <<<"$r")" --arg t "$(basename "$f" .png)" '. + [{id:$id,title:$t}]' <<<"$files")
+done
+
+if [ "$files" = '[]' ]; then
+  body=$(jq -n --arg ch "$SLACK_CHANNEL" --rawfile text "$msg" '{channel:$ch, text:$text}')
+  slack chat.postMessage -H 'Content-Type: application/json; charset=utf-8' --data "$body" > /dev/null
+else
+  body=$(jq -n --argjson files "$files" --arg ch "$SLACK_CHANNEL" --rawfile text "$msg" '{files:$files, channel_id:$ch, initial_comment:$text}')
+  slack files.completeUploadExternal -H 'Content-Type: application/json; charset=utf-8' --data "$body" > /dev/null
+fi
+echo "posted $(basename "$msg") with $(jq length <<<"$files") image(s)"
