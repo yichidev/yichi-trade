@@ -5,6 +5,8 @@
 set -euo pipefail
 msg="$1"; shift
 : "${SLACK_BOT_TOKEN:?missing}"; : "${SLACK_CHANNEL:?missing}"
+# Only a bot token makes Slack notify the user; a user token (xoxp-) posts as the user and lacks the bot scopes.
+[[ "$SLACK_BOT_TOKEN" == xoxb-* ]] || { echo "SLACK_BOT_TOKEN is not a bot token: copy the 'Bot User OAuth Token' (starts with xoxb-) from OAuth & Permissions" >&2; exit 1; }
 
 slack() { # method, then curl args; fails loudly on {"ok":false}
   local out; out=$(curl -s -H "Authorization: Bearer $SLACK_BOT_TOKEN" "https://slack.com/api/$1" "${@:2}")
