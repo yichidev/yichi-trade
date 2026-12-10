@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "status = send the current state now · test-alert = send a simulated signal · monitor = what the schedule does"
+        description: "status = send the current state now · test-alert = send a simulated signal · guide = write the basics guide into the channel canvas · monitor = what the schedule does"
         type: choice
-        options: [status, test-alert, monitor]
+        options: [status, test-alert, guide, monitor]
         default: status
 
 permissions:
@@ -34,16 +34,24 @@ jobs:
       SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL }}
     steps:
       - uses: actions/checkout@v4
+      - name: Post the guide
+        if: env.MODE == 'guide'
+        run: nvda/canvas.sh nvda/GUIDE.md
       - uses: actions/setup-node@v4
+        if: env.MODE != 'guide'
         with:
           node-version: 22
       - uses: actions/setup-python@v5
+        if: env.MODE != 'guide'
         with:
           python-version: "3.12"
       - run: pip install -q matplotlib
+        if: env.MODE != 'guide'
       - name: Tests
+        if: env.MODE != 'guide'
         run: node --test nvda/*.test.mjs
       - name: Load what was already sent
+        if: env.MODE != 'guide'
         run: |
           mkdir -p "$RUNNER_TEMP/latest" "$RUNNER_TEMP/pub"
           if git ls-remote --exit-code --heads origin nvda-data > /dev/null; then
@@ -52,10 +60,13 @@ jobs:
           fi
           cp "$RUNNER_TEMP/pub/nvda/latest/sent-keys.txt" "$RUNNER_TEMP/latest/" 2>/dev/null || touch "$RUNNER_TEMP/latest/sent-keys.txt"
       - name: Fetch, evaluate, draw
+        if: env.MODE != 'guide'
         run: node nvda/run.mjs "$RUNNER_TEMP/latest" > /dev/null
       - name: Decide what to send
+        if: env.MODE != 'guide'
         run: node nvda/alert.mjs "$RUNNER_TEMP/latest" "$MODE"
       - name: Post to Slack
+        if: env.MODE != 'guide'
         run: |
           cd "$RUNNER_TEMP/latest"
           for m in alert-*.md; do
@@ -74,7 +85,7 @@ jobs:
             [ "$MODE" != monitor ] || echo "$key" >> "$RUNNER_TEMP/latest/sent-keys.txt"
           fi
       - name: Save state to the nvda-data branch
-        if: always()
+        if: always() && env.MODE != 'guide'
         run: |
           mkdir -p "$RUNNER_TEMP/pub/nvda/latest"
           for f in summary.json nvda_chart.png finviz.png sent-keys.txt; do

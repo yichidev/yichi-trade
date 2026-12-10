@@ -12,6 +12,7 @@ Every 15 min in the US session `.github/workflows/nvda-monitor.yml` checks NVDA 
 - `config.json` — the trend line (two points from my TradingView chart), support, resistance, thresholds
 - `fetch.mjs` — free data: Nasdaq (verdict data), CNBC (cross-check + today's bar), Finviz chart, Google News headlines
 - `evaluate.mjs` — retest rules; `replay()` re-derives the state from all bars, so runs need no memory
+- `GUIDE.md` + `canvas.sh` — the basics guide, written into the channel canvas by the `guide` run
 - `stochrsi.mjs` — Stoch RSI 3/3/14/14 (matches TradingView) and the buy-setup grade
 - `longterm.mjs` — 50/200-day averages, shown on the chart and in messages (no alerts)
 - `alert.mjs` — which messages to send and their text
