@@ -9,6 +9,7 @@ const base = {
   lastBar: { date: '2026-12-10', low: 128.76, close: 132.82, live: true },
   nyTime: { date: '2026-12-10', minutes: 660, inSession: true },
   news: [{ title: 'Nvidia slides - Bloomberg', url: 'https://ex.com/a' }],
+  longTerm: { sma50: 165.2, sma200: 160.1, pctTo200: -17.04, read: 'below the 200-day, 50-day above 200-day (long-term uptrend)' },
   sources: { nasdaqHistory: 'n', cnbc: 'c', finviz: 'f', tradingview: 't' },
 };
 const held = { type: 'RETEST_HELD', key: 'RETEST_HELD:2026-12-10', grade: 'STRONG' };
@@ -19,6 +20,8 @@ test('monitor sends each new event once', () => {
   const s = { ...base, events: [held] };
   assert.deepEqual(dueAlerts({ summary: s, sentKeys: [], mode: 'monitor' }), [{ key: held.key, kind: 'event', record: true }]);
   assert.deepEqual(dueAlerts({ summary: s, sentKeys: [held.key], mode: 'monitor' }), []);
+  const two = { ...base, events: [held, { type: 'LT_ADD_ZONE', key: 'LT_ADD_ZONE:2026-12-10' }] };
+  assert.deepEqual(dueAlerts({ summary: two, sentKeys: [held.key], mode: 'monitor' }).map(a => a.key), ['LT_ADD_ZONE:2026-12-10']); // every signal gets its message
 });
 
 test('after the close, one daily message per trading day, even without a signal', () => {
@@ -46,7 +49,10 @@ test('messages are short and say what happened', () => {
   assert.match(ev, /^\*NVDA ✅ RETEST SUCCESS\* — 💪 strongest case/);
   assert.match(ev, /<https:\/\/ex.com\/a\|Nvidia slides - Bloomberg>/);
   assert.match(ev, /not financial advice/);
-  assert.ok(ev.split('\n').length <= 7);
+  assert.match(ev, /Long-term: 200-day 160.1 \(-17.04%\) · 50-day 165.2/);
+  assert.ok(ev.split('\n').length <= 8);
+  const lt = buildMessage({ summary: { ...base, events: [held, { type: 'LT_ADD_ZONE', key: 'LT_ADD_ZONE:2026-12-10' }] }, alert: { kind: 'event', key: 'LT_ADD_ZONE:2026-12-10' }, sentKeys: [] });
+  assert.match(lt, /^\*NVDA 🧺 LONG-TERM ADD ZONE\*/); // title follows the alert's own event
 
   const quiet = buildMessage({ summary: afterClose, alert: { kind: 'daily', key: 'DAILY:2026-12-10' }, sentKeys: ['DAILY:2026-12-09', 'APPROACHING:2026-12-09'] });
   assert.match(quiet, /DAILY CLOSE\* — no signal today/);

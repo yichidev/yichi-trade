@@ -16,9 +16,13 @@ HEADLINE = {
     "NO_RETEST": ("NO RETEST", RED),
     "BUY_POINT": ("BUY POINT NOW", GREEN), "BREAKOUT_LIVE": ("BREAKING OUT NOW", GREEN),
     "RETEST_FAILING": ("RETEST FAILING NOW", RED),
+    "GOLDEN_CROSS": ("GOLDEN CROSS (long-term)", GREEN), "DEATH_CROSS": ("DEATH CROSS (long-term)", RED),
+    "LT_ABOVE_200": ("BACK ABOVE 200-DAY (long-term)", GREEN), "LT_BELOW_200": ("BELOW 200-DAY (long-term)", RED),
+    "LT_ADD_ZONE": ("LONG-TERM ADD ZONE", GREEN),
     "STOCH_BUY": ("STOCH RSI BUY SIGNAL", GREEN), "STOCH_SELL": ("STOCH RSI SELL SIGNAL", RED),
 }
 K_COLOR, D_COLOR = "#2962ff", "#ff9800"  # TradingView's Stoch RSI colours
+SMA50_COLOR, SMA200_COLOR = "#ab47bc", "#fdd835"
 WHY = {
     "RETEST_HELD": "Low {low} came within 1% of the line ({line}) and the day closed above it at {close}.\nOld resistance acted as support = retest held.",
     "RETEST_FAILED": "After the breakout, the day closed at {close}, more than 1% below the line ({line}).\nFalse breakout: setup invalid.",
@@ -31,6 +35,11 @@ WHY = {
     "SUPPORT_BROKEN": "Daily close {close} is below the 124.50 support (Nov 20 low).\nDowntrend continuing.",
     "NO_RETEST": "15 days after the breakout, price never pulled back to the line ({line}).\nSetup expired: no low-risk entry at the line.",
     "STOCH_BUY": "Stoch RSI %K ({k}) crossed above %D ({d}) coming out of oversold (<20).\nMomentum turning up. Strongest together with a held retest.",
+    "GOLDEN_CROSS": "The 50-day average ({sma50}) crossed above the 200-day ({sma200}).\nLong-term trend turning up.",
+    "DEATH_CROSS": "The 50-day average ({sma50}) crossed below the 200-day ({sma200}).\nLong-term trend weakening.",
+    "LT_ABOVE_200": "Daily close {close} is back above the 200-day average ({sma200}).\nLong-term investors read this as the trend repairing.",
+    "LT_BELOW_200": "Daily close {close} fell below the 200-day average ({sma200}).\nLong-term trend under pressure.",
+    "LT_ADD_ZONE": "Price dipped to {low}, within 2% of the 200-day average ({sma200}), and closed above it at {close}.\nA classic long-term add zone.",
     "STOCH_SELL": "Stoch RSI %K ({k}) crossed below %D ({d}) coming down from overbought (>80).\nMomentum turning down.",
 }
 
@@ -93,6 +102,12 @@ def main(run_path, out_path):
         x0, x1 = xs[0], len(bars) + 1
         t_of = lambda x: bars[0]["time"] + (bars[-1]["time"] - bars[0]["time"]) * x / max(len(bars) - 1, 1)
         ax.plot([x0, x1], [line_at(t_of(x0)), line_at(t_of(x1))], color=BLUE, linewidth=2, label="Your downtrend line")
+    lt = run.get("longTerm", {})
+    for key, color, label in (("sma50", SMA50_COLOR, "50-day avg"), ("sma200", SMA200_COLOR, "200-day avg")):
+        series = (lt.get(key) or [])[-window:]
+        pts = [(i, v) for i, v in enumerate(series) if v is not None]
+        if pts:
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color, linewidth=1.3, label=f"{label} {pts[-1][1]:.2f}")
     ax.axhline(cfg["support"], color=BLUE, linestyle="--", linewidth=1, label=f"Support {cfg['support']}")
     ax.axhline(cfg["resistance"], color=GREY, linestyle=":", linewidth=1, label=f"Resistance {cfg['resistance']}")
 

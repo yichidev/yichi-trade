@@ -104,8 +104,8 @@ export function evaluate({ config, state, bars, now }) {
   return { events, state: s, snapshot: { phase: s.phase, price: live.close, line: round(lineNow), distancePct: round(pct(live.close, lineNow)), support: config.support, resistance: config.resistance } };
 }
 
-// STOCH_* come from stochrsi.mjs (added in run.mjs); listed here so all events share one order.
-export const PRIORITY = ['RETEST_HELD', 'RETEST_FAILED', 'BREAKOUT', 'SUPPORT_BROKEN', 'NO_RETEST', 'BUY_POINT', 'RETEST_FAILING', 'BREAKOUT_LIVE', 'STOCH_BUY', 'STOCH_SELL', 'RETEST_TOUCH', 'APPROACHING'];
+// STOCH_* (stochrsi.mjs) and the long-term ones (longterm.mjs) are added in run.mjs; listed here so all events share one order.
+export const PRIORITY = ['RETEST_HELD', 'RETEST_FAILED', 'BREAKOUT', 'SUPPORT_BROKEN', 'NO_RETEST', 'BUY_POINT', 'RETEST_FAILING', 'BREAKOUT_LIVE', 'GOLDEN_CROSS', 'DEATH_CROSS', 'LT_ABOVE_200', 'LT_BELOW_200', 'LT_ADD_ZONE', 'STOCH_BUY', 'STOCH_SELL', 'RETEST_TOUCH', 'APPROACHING'];
 
 // Runs keep no state machine memory, so every run replays all bars since the line's first point.
 // Only events on the newest bar are news; older ones were reported by earlier runs.

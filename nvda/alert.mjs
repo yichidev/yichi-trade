@@ -10,7 +10,9 @@ const CLOSE_DONE_MINUTES = 16 * 60 + 5; // 16:05 New York: the daily bar is fina
 const HEADLINES = {
   RETEST_HELD: '✅ RETEST SUCCESS', RETEST_FAILED: '❌ RETEST FAILED', BREAKOUT: '🚀 BREAKOUT',
   BUY_POINT: '🎯 BUY POINT NOW', BREAKOUT_LIVE: '🚀 BREAKING OUT NOW', RETEST_FAILING: '❌ RETEST FAILING NOW',
-  RETEST_TOUCH: '👇 TOUCHING THE LINE', APPROACHING: '👀 APPROACHING LINE', SUPPORT_BROKEN: '⚠️ SUPPORT BROKEN',
+  RETEST_TOUCH: '👇 TOUCHING THE LINE',
+  GOLDEN_CROSS: '🌟 GOLDEN CROSS (long-term)', DEATH_CROSS: '☠️ DEATH CROSS (long-term)',
+  LT_ABOVE_200: '📈 BACK ABOVE 200-DAY (long-term)', LT_BELOW_200: '📉 BELOW 200-DAY (long-term)', LT_ADD_ZONE: '🧺 LONG-TERM ADD ZONE', APPROACHING: '👀 APPROACHING LINE', SUPPORT_BROKEN: '⚠️ SUPPORT BROKEN',
   NO_RETEST: '⌛ NO RETEST', STOCH_BUY: '🟢 STOCH RSI BUY SIGNAL', STOCH_SELL: '🔴 STOCH RSI SELL SIGNAL',
 };
 const GRADES = {
@@ -26,6 +28,11 @@ const VERDICTS = {
   RETEST_FAILING: 'more than 1% under the line right now; the close confirms', APPROACHING: 'within 3% under the line',
   SUPPORT_BROKEN: 'closed under support 124.50', NO_RETEST: '15 days without a retest, setup expired',
   STOCH_SELL: 'momentum turning down from overbought',
+  GOLDEN_CROSS: '50-day average crossed above the 200-day: long-term trend turning up',
+  DEATH_CROSS: '50-day average crossed below the 200-day: long-term trend weakening',
+  LT_ABOVE_200: 'closed back above the 200-day average',
+  LT_BELOW_200: 'closed below the 200-day average',
+  LT_ADD_ZONE: 'pulled back to within 2% of the 200-day and held above it',
 };
 const NEXT = {
   WAITING: s => `a close above the line (~${s.snapshot.line})`,
@@ -43,14 +50,13 @@ export function dueAlerts({ summary, sentKeys, mode }) {
 
   const fresh = (key, kind) => (sentKeys.includes(key) ? [] : [{ key, kind, record: true }]);
   if (!summary.dataCheck.ok) return fresh(`MISMATCH:${date}`, 'mismatch');
-  const event = summary.events[0];
   const closed = !summary.nyTime.inSession && summary.nyTime.minutes >= CLOSE_DONE_MINUTES
     && summary.lastBar.date === date && !summary.lastBar.live; // a holiday has no bar for today
-  return [...(event ? fresh(event.key, 'event') : []), ...(closed ? fresh(`DAILY:${date}`, 'daily') : [])];
+  return [...summary.events.flatMap(e => fresh(e.key, 'event')), ...(closed ? fresh(`DAILY:${date}`, 'daily') : [])];
 }
 
 function title(summary, alert, sentKeys) {
-  const event = summary.events[0];
+  const event = summary.events.find(e => e.key === alert.key) ?? summary.events[0];
   if (alert.kind === 'mismatch') return `*NVDA ⚠️ DATA MISMATCH* — ${summary.dataCheck.detail}. No verdict this run.`;
   if (alert.kind === 'test') return `🧪 *TEST — NVDA ${HEADLINES.BUY_POINT}* — ${GRADES.STRONG} (simulated, not a real signal)`;
   if (alert.kind === 'daily') {
@@ -61,6 +67,11 @@ function title(summary, alert, sentKeys) {
   return `*NVDA ⏳ STATUS — ${summary.snapshot.phase}*${event ? ` — today: ${HEADLINES[event.type]}` : ' — no signal'}`;
 }
 
+function longTermLine(lt) {
+  if (!lt?.sma200) return '• Long-term: not enough history';
+  return `• Long-term: 200-day ${lt.sma200} (${lt.pctTo200 > 0 ? '+' : ''}${lt.pctTo200}%) · 50-day ${lt.sma50} — ${lt.read}`;
+}
+
 export function buildMessage({ summary, alert, sentKeys }) {
   const { snapshot: s, stoch, lastBar: b, sources: src } = summary;
   const sign = s.distancePct > 0 ? '+' : '';
@@ -69,6 +80,7 @@ export function buildMessage({ summary, alert, sentKeys }) {
     title(summary, alert, sentKeys),
     `• ${b.live ? 'Price' : 'Close'} ${b.close} vs line ${s.line} (${sign}${s.distancePct}%) · low ${b.low} · ${b.date}${b.live ? ' (live)' : ''}`,
     `• Stoch RSI ${stoch.k}/${stoch.d} — ${stoch.read}`,
+    longTermLine(summary.longTerm),
     `• News: ${news}`,
     `• Next: ${(NEXT[s.phase] ?? (() => s.phase))(summary)}`,
     `<${src.nasdaqHistory}|Nasdaq> · <${src.cnbc}|CNBC ${summary.dataCheck.ok ? '✓' : '✗'}> · <${src.finviz}|Finviz> · <${src.tradingview}|TradingView> · _not financial advice_`,
