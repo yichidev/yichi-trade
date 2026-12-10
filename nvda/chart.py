@@ -1,4 +1,4 @@
-"""Draws the evidence chart: daily candles, the user's trend line, support/resistance,
+"""Draws the evidence chart: daily candles, the user's trend line, automatic floors/ceilings,
 and a verdict box that explains WHY. Usage: python chart.py <run.json> <out.png>"""
 import json
 import sys
@@ -29,7 +29,7 @@ WHY = {
     "BREAKOUT_LIVE": "Price {close} is {distancePct:+}% vs the line ({line}), more than 1% above it right now.\nThe daily close confirms the breakout.",
     "RETEST_FAILING": "After the breakout, price {close} is more than 1% under the line ({line}) right now.\nIf it closes there, the retest failed.",
     "APPROACHING": "Price {close} is {distancePct}% from the line ({line}).\nNothing confirmed until a daily close more than 1% above it.",
-    "SUPPORT_BROKEN": "Daily close {close} is below the 124.50 support (Nov 20 low).\nDowntrend continuing.",
+    "SUPPORT_BROKEN": "Daily close {close} is below the nearest floor ({support}).\nNext floor down: {nextFloor}. Old floor now acts as a ceiling.",
     "NO_RETEST": "15 days after the breakout, price never pulled back to the line ({line}).\nSetup expired: no low-risk entry at the line.",
     "STOCH_BUY": "Stoch RSI %K ({k}) crossed above %D ({d}) coming out of oversold (<20).\nMomentum turning up. Strongest together with a held retest.",
     "STOCH_SELL": "Stoch RSI %K ({k}) crossed below %D ({d}) coming down from overbought (>80).\nMomentum turning down.",
@@ -100,8 +100,12 @@ def main(run_path, out_path):
         pts = [(i, v) for i, v in enumerate(series) if v is not None]
         if pts:
             ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color, linewidth=1.3, label=f"{label} {pts[-1][1]:.2f}")
-    ax.axhline(cfg["support"], color=BLUE, linestyle="--", linewidth=1, label=f"Support {cfg['support']}")
-    ax.axhline(cfg["resistance"], color=GREY, linestyle=":", linewidth=1, label=f"Resistance {cfg['resistance']}")
+    # Automatic floors (dashed blue) and ceilings (dotted grey); thicker = more touches = more watched.
+    levels = run.get("levels", {"supports": [], "resistances": []})
+    for kind, color, dash, label in (("supports", BLUE, "--", "Floor"), ("resistances", GREY, ":", "Ceiling")):
+        for n, lv in enumerate(levels[kind]):
+            ax.axhline(lv["price"], color=color, linestyle=dash, linewidth=0.8 + 0.5 * min(lv["touches"], 4),
+                       label=f"{label}s: " + ", ".join(f"{x['price']} ({x['touches']}x)" for x in levels[kind]) if n == 0 else None)
 
     if events:
         top = events[0]
@@ -123,7 +127,8 @@ def main(run_path, out_path):
     sx.set_xticklabels([bars[i]["date"][5:] for i in range(0, len(bars), step)], color="#d1d4dc")
     ax.set_xlim(-1, len(bars) + 2)
     lo, hi = min(b["low"] for b in bars), max(b["high"] for b in bars)
-    ax.set_ylim(min(lo, cfg["support"]) * 0.97, hi + (hi - lo) * 0.38)  # headroom keeps the verdict box off the candles
+    floor = min([lo] + [lv["price"] for lv in levels["supports"][:2]])
+    ax.set_ylim(floor * 0.97, hi + (hi - lo) * 0.38)  # headroom keeps the verdict box off the candles
     ax.legend(loc="lower left", facecolor="#1e222d", edgecolor="#2a2e39", labelcolor="#d1d4dc", fontsize=9)
     stamp = datetime.fromtimestamp(run["now"], timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     fig.text(0.01, 0.01, f"Data: {run.get('dataNote', 'Nasdaq + CNBC')} (previous close cross-checked) · daily candles · hatched = live bar · {stamp}",

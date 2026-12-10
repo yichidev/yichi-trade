@@ -13,7 +13,8 @@ and one message per symbol after every close.
 **Add a symbol:** a new `nvda/symbols/<id>.json` (copy one: market `us` with feed `nasdaq`, or `tw` with feed `twse`;
 trend line = two highs stamped at the session open) and add `<id>` to the workflow's `symbol` choices.
 
-- `symbols/*.json` — per symbol: market, data feed, trend line, support, resistance, thresholds, news query
+- `symbols/*.json` — per symbol: market, data feed, trend line, thresholds, news query
+- `levels.mjs` — automatic floors/ceilings from swing lows/highs (touch counts), recomputed every run
 - `markets.mjs` — exchange clocks (New York, Taipei): sessions, bar times, closed bars
 - `fetch.mjs` — free data. US: Nasdaq (verdict) + CNBC (cross-check, today's bar) + Finviz picture. Taiwan: TWSE daily table (cached) + TWSE live board + CNBC. Google News headlines
 - `evaluate.mjs` — retest rules; `replay()` re-derives the state from all bars, so runs need no memory

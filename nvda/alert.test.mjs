@@ -9,6 +9,7 @@ const base = {
   lastBar: { date: '2026-12-10', low: 128.76, close: 132.82, live: true },
   name: 'NVDA', clock: { date: '2026-12-10', minutes: 660, inSession: true, close: 960 },
   news: [{ title: 'Nvidia slides - Bloomberg', url: 'https://ex.com/a' }],
+  levels: { supports: [{ price: 124.5, touches: 2 }], resistances: [{ price: 141.2, touches: 3 }, { price: 164.3, touches: 1 }] },
   longTerm: { sma50: 165.2, sma200: 160.1, pctTo200: -17.04, read: 'below the 200-day, 50-day above 200-day (long-term uptrend)' },
   sources: [{ label: 'Nasdaq', url: 'n' }, { label: 'CNBC', url: 'c', check: true }, { label: 'Finviz', url: 'f' }, { label: 'TradingView', url: 't' }],
 };
@@ -49,8 +50,9 @@ test('messages are short and say what happened', () => {
   assert.match(ev, /^\*NVDA ✅ RETEST SUCCESS\* — 💪 strongest case/);
   assert.match(ev, /<https:\/\/ex.com\/a\|Nvidia slides - Bloomberg>/);
   assert.match(ev, /not financial advice/);
+  assert.match(ev, /Floors: 124.5 \(2×\) \| Ceilings: 141.2 \(3×\) · 164.3 \(1×\)/);
   assert.match(ev, /Long-term: 200-day 160.1 \(-17.04%\) · 50-day 165.2/);
-  assert.ok(ev.split('\n').length <= 8);
+  assert.ok(ev.split('\n').length <= 9);
   const second = buildMessage({ summary: { ...base, events: [held, { type: 'STOCH_BUY', key: 'STOCH_BUY:2026-12-10' }] }, alert: { kind: 'event', key: 'STOCH_BUY:2026-12-10' }, sentKeys: [] });
   assert.match(second, /^\*NVDA 🟢 STOCH RSI BUY SIGNAL\*/); // title follows the alert's own event
 

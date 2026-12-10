@@ -63,7 +63,8 @@ export function evaluate({ config, state, bars, now }) {
       }
     }
 
-    if (bar.close < config.support && !s.supportBroken) { s.supportBroken = true; emit('SUPPORT_BROKEN', bar, t, { support: config.support }); }
+    if (config.support == null) { /* no floor found below the price */ }
+    else if (bar.close < config.support && !s.supportBroken) { s.supportBroken = true; emit('SUPPORT_BROKEN', bar, t, { support: config.support }); }
     else if (bar.close >= config.support) s.supportBroken = false;
 
     s.lastClosedBarTime = bar.time;
@@ -93,7 +94,7 @@ export function evaluate({ config, state, bars, now }) {
   }
 
   const lineNow = lineAt(config.line, now);
-  return { events, state: s, snapshot: { phase: s.phase, price: live.close, line: round(lineNow), distancePct: round(pct(live.close, lineNow)), support: config.support, resistance: config.resistance } };
+  return { events, state: s, snapshot: { phase: s.phase, price: live.close, line: round(lineNow), distancePct: round(pct(live.close, lineNow)), support: config.support } };
 }
 
 // STOCH_* come from stochrsi.mjs (added in run.mjs); listed here so all events share one order.

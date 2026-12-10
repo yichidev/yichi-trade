@@ -44,15 +44,28 @@ The **buy point comes from price**. The blue/orange cross only confirms it.
 | Medium-term | Daily or weekly | 3 – 12 months |
 | Long-term | Weekly or monthly | 1+ years |
 
-## 4. Chart colours (picture 1)
+## 4. Floors and ceilings (automatic)
+A **floor** (support) is a price where the stock turned up before; a **ceiling** (resistance) is where it turned down. They are found by code after every close from the last year of daily candles:
+
+| Step | Rule |
+|---|---|
+| Find turning points | A low (high) that is the lowest (highest) of the 5 days on each side |
+| Group them | Turning points within 1.5% are one level; each is a **touch** |
+| Show | The 3 nearest floors below and 2 nearest ceilings above the last close, e.g. "719.6 (2×)" |
+| Alert | ⚠️ SUPPORT BROKEN when a **daily close** is below the nearest floor, with the next floor down |
+| Role swap | A broken floor becomes a ceiling by itself; an old top below the price counts as a floor |
+
+More touches = more people watch that level. A level is a **zone**: wicks 1–2% through it are normal, only the close counts.
+
+## 5. Chart colours (picture 1)
 
 | Colour | Meaning |
 |---|---|
 | Green / red candle | Day closed up / down |
 | Striped candle | Today, still live |
 | Solid blue line | Your downtrend line |
-| Dashed blue line | Support (recent low) |
-| Grey dotted line | Resistance (recent top) |
+| Dashed blue lines | Floors (support), automatic; thicker = more touches |
+| Grey dotted lines | Ceilings (resistance), automatic; thicker = more touches |
 | Purple line | 50-day average (~2½ months) |
 | Yellow line | 200-day average (~1 year) |
 | Blue line, bottom panel | Stoch RSI %K: fast momentum |
@@ -61,7 +74,7 @@ The **buy point comes from price**. The blue/orange cross only confirms it.
 
 Picture 2 (US symbols only) is Finviz's chart, an independent check of the same data.
 
-## 5. 50-day vs 200-day (long-term context, no alerts)
+## 6. 50-day vs 200-day (long-term context, no alerts)
 
 | Event | Meaning |
 |---|---|
@@ -70,7 +83,7 @@ Picture 2 (US symbols only) is Finviz's chart, an independent check of the same 
 | Price above both | Healthy trend |
 | Price below both | Weak trend: adding means buying into weakness |
 
-## 6. Run it yourself
+## 7. Run it yourself
 GitHub → yichidev/yichi-trade → Actions → **Trade monitor** → Run workflow, pick a symbol (or all):
 
 | Mode | What it does |

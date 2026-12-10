@@ -11,6 +11,7 @@ import { replay, PRIORITY } from './evaluate.mjs';
 import { stochRsi, stochSignal, stochRead, buyGrade } from './stochrsi.mjs';
 import { longTermRead, longTermSeries } from './longterm.mjs';
 import { marketNow, marketParts } from './markets.mjs';
+import { findLevels } from './levels.mjs';
 
 const dir = new URL('.', import.meta.url).pathname;
 const round = x => (x === null ? null : Math.round(x * 100) / 100);
@@ -33,7 +34,13 @@ const historyPath = `${outDir}/history.json`;
 const cache = existsSync(historyPath) ? JSON.parse(readFileSync(historyPath, 'utf8')) : [];
 const data = await fetchPrices(config, fromDate, now, cache);
 if (data.cache) writeFileSync(historyPath, JSON.stringify(data.cache)); // Taiwan: next run fetches only new months
-const { events: lineEvents, snapshot } = replay({ config, bars: data.bars, now });
+// Floors/ceilings are found from closed bars. The floor a close is judged against comes from the bars before it,
+// so a close below the nearest floor reads as "broken" instead of moving the floor down with it.
+const closedBars = data.bars.filter(b => !b.live);
+const levels = findLevels(closedBars);
+const activeFloor = findLevels(closedBars.slice(0, -1)).supports[0];
+const { events: lineEvents, snapshot } = replay({ config: { ...config, support: activeFloor?.price ?? null }, bars: data.bars, now });
+for (const e of lineEvents) if (e.type === 'SUPPORT_BROKEN') e.nextFloor = levels.supports[0]?.price ?? null;
 
 const { k, d } = stochRsi(data.bars.map(b => b.close));
 const lastBar = data.bars.at(-1);
@@ -41,7 +48,6 @@ const lastBar = data.bars.at(-1);
 const signal = lastBar.live ? null : stochSignal(k, d);
 const stoch = { k: round(k.at(-1)), d: round(d.at(-1)), read: stochRead(k, d), signal };
 const events = [...lineEvents];
-const closedBars = lastBar.live ? data.bars.slice(0, -1) : data.bars;
 const lt = longTermRead(closedBars);
 if (signal) events.push({ type: signal, key: `${signal}:${lastBar.date}`, barDate: lastBar.date, close: lastBar.close, low: lastBar.low, high: lastBar.high, line: snapshot.line, distancePct: snapshot.distancePct, k: stoch.k, d: stoch.d });
 events.sort((a, b) => PRIORITY.indexOf(a.type) - PRIORITY.indexOf(b.type));
@@ -49,7 +55,7 @@ for (const e of events) e.grade = buyGrade(e.type, snapshot.phase, stoch.k, stoc
 
 const summary = {
   fetchedAt: new Date(now * 1000).toISOString(),
-  events, snapshot, stoch, news: [], longTerm: lt, dataCheck: data.check,
+  events, snapshot, stoch, news: [], longTerm: lt, levels, dataCheck: data.check,
   lastBar: { date: lastBar.date, open: lastBar.open, high: lastBar.high, low: lastBar.low, close: lastBar.close, live: !!lastBar.live },
   name: config.name, clock: data.clock, sources: data.sources,
 };
@@ -61,7 +67,7 @@ if (due.length) {
   // Headlines are context only: a news outage must not stop a price alert, so it is reported, not thrown.
   summary.news = await fetchNews(config.newsQuery).catch(err => { console.error(`news unavailable: ${err.message}`); return []; });
   if (config.feed === 'nasdaq') await fetchFinviz(config.symbol, `${outDir}/finviz.png`).catch(err => console.error(`finviz unavailable: ${err.message}`));
-  writeFileSync(`${outDir}/run.json`, JSON.stringify({ config, dataNote: data.sources.filter(x => x.label !== 'TradingView').map(x => x.label).join(' + '), bars: data.bars, stoch: { ...stoch, kSeries: k, dSeries: d }, longTerm: longTermSeries(data.bars), events, snapshot, now }));
+  writeFileSync(`${outDir}/run.json`, JSON.stringify({ config, dataNote: data.sources.filter(x => x.label !== 'TradingView').map(x => x.label).join(' + '), bars: data.bars, stoch: { ...stoch, kSeries: k, dSeries: d }, longTerm: longTermSeries(data.bars), levels, events, snapshot, now }));
   due.forEach((alert, i) => {
     writeFileSync(`${outDir}/alert-${i}.md`, buildMessage({ summary, alert, sentKeys }));
     writeFileSync(`${outDir}/alert-${i}.key`, alert.record ? alert.key : '');

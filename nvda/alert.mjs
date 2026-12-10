@@ -21,7 +21,7 @@ const VERDICTS = {
   RETEST_TOUCH: 'dipped to the line, now just under it; back above = buy point',
   BREAKOUT_LIVE: 'more than 1% above the line right now; the close confirms',
   RETEST_FAILING: 'more than 1% under the line right now; the close confirms', APPROACHING: 'within 3% under the line',
-  SUPPORT_BROKEN: 'closed under support 124.50', NO_RETEST: '15 days without a retest, setup expired',
+  SUPPORT_BROKEN: 'closed under the nearest floor', NO_RETEST: '15 days without a retest, setup expired',
   STOCH_SELL: 'momentum turning down from overbought',
 };
 const NEXT = {
@@ -57,6 +57,13 @@ function title(summary, alert, sentKeys) {
   return `*${summary.name} ⏳ STATUS — ${summary.snapshot.phase}*${event ? ` — today: ${HEADLINES[event.type]}` : ' — no signal'}`;
 }
 
+// "124.5 (2×)": touches = how often the price turned there; more touches = a floor more people watch.
+function levelsLine(lv) {
+  if (!lv) return '• Floors: n/a';
+  const fmt = l => `${l.price} (${l.touches}×)`;
+  return `• Floors: ${lv.supports.map(fmt).join(' · ') || 'none in the last year'} | Ceilings: ${lv.resistances.map(fmt).join(' · ') || 'none in the last year'}`;
+}
+
 function longTermLine(lt) {
   if (!lt?.sma200) return '• Long-term: not enough history';
   return `• Long-term: 200-day ${lt.sma200} (${lt.pctTo200 > 0 ? '+' : ''}${lt.pctTo200}%) · 50-day ${lt.sma50} — ${lt.read}`;
@@ -70,6 +77,7 @@ export function buildMessage({ summary, alert, sentKeys }) {
     title(summary, alert, sentKeys),
     `• ${b.live ? 'Price' : 'Close'} ${b.close} vs line ${s.line} (${sign}${s.distancePct}%) · low ${b.low} · ${b.date}${b.live ? ' (live)' : ''}`,
     `• Stoch RSI ${stoch.k}/${stoch.d} — ${stoch.read}`,
+    levelsLine(summary.levels),
     longTermLine(summary.longTerm),
     `• News: ${news}`,
     `• Next: ${(NEXT[s.phase] ?? (() => s.phase))(summary)}`,
