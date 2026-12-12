@@ -1,0 +1,101 @@
+{
+  "fetchedAt": "2026-12-10T20:05:30.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "WAITING",
+    "price": 2110,
+    "line": 2312.97,
+    "distancePct": -8.78,
+    "support": 2100
+  },
+  "stoch": {
+    "k": 47.28,
+    "d": 54.2,
+    "read": "neutral, momentum falling (K below D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "TSMC's Q3 Foundry Market Share Soars to 74%, the Only Top-10 Player to Expand Against the Tide - BigGo Finance",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFAwMm5wSjlKNDRRU3AzU3hXa1FieElkNDc2d0NFdFMxVEtBZDVxcWNYQzhmR0d0dTJHMkV4WE9CTkZqdk9TUWRJTUZDWUZUN2t3NzFVZGNjVGhBM3d0MFMydElPVzRsMzItSGlzSmhXWXFENnh4ZVE?oc=5"
+    },
+    {
+      "title": "TSMC SVP Lee Chun-Hsien Acquires 55 Shares via Employee Stock Purchase Plan on December 7, 2026 - Kalkine Media",
+      "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNTFhqOGxhOHc4aElCb0hCQ2NUZFNiSzRWb3A4LUFWTEVKWk9CQXQ5WEFrVjRDWUNsZFFLRkhKUGx6NFBGUUdkVWZ3WUNsbEtUMUxlRFMzeGhNeVFWa1kyRlJYcTJnNFdKdDkxVDVjUTB3VWNudGZ3b09icTZ2VkZOTHY5c1N6WkNIaGhyTzlWUmkzYTh6UkhURnJOQ2lMV01vcm1zMTJCRU9DNmpzNG5BWXBqeXBkekNVRzJRU29xTG85TE5WUU9JNWZKTjVobTJxX3RyQ1hjNl8?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 2321.7,
+    "sma200": 2255.88,
+    "pctTo200": -6.47,
+    "read": "below the 200-day, 50-day above 200-day (long-term uptrend)"
+  },
+  "levels": {
+    "ref": 2110,
+    "supports": [
+      {
+        "price": 2100,
+        "touches": 1,
+        "last": "2026-04-15"
+      },
+      {
+        "price": 2022.5,
+        "touches": 2,
+        "last": "2026-11-06"
+      },
+      {
+        "price": 1970,
+        "touches": 1,
+        "last": "2026-11-20"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 2191.67,
+        "touches": 3,
+        "last": "2026-07-29"
+      },
+      {
+        "price": 2290,
+        "touches": 1,
+        "last": "2026-07-17"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": true,
+    "detail": "TWSE close 2026-12-10 = 2110, CNBC previous close = 2115 (diff 0.24%)"
+  },
+  "lastBar": {
+    "date": "2026-12-10",
+    "open": 2160,
+    "high": 2160,
+    "low": 2110,
+    "close": 2110,
+    "live": false
+  },
+  "name": "TSMC 2330.TW",
+  "clock": {
+    "date": "2026-12-11",
+    "minutes": 245,
+    "inSession": false,
+    "open": 540,
+    "close": 810,
+    "tz": "Asia/Taipei"
+  },
+  "sources": [
+    {
+      "label": "TWSE",
+      "url": "https://www.twse.com.tw/en/trading/historical/stock-day.html"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/2330-TW",
+      "check": true
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=TWSE%3A2330"
+    }
+  ]
+}

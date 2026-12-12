@@ -1,0 +1,105 @@
+{
+  "fetchedAt": "2026-12-10T20:05:27.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "WAITING",
+    "price": 705.15,
+    "line": 731.23,
+    "distancePct": -3.57,
+    "support": 719.59
+  },
+  "stoch": {
+    "k": 66.25,
+    "d": 71.75,
+    "read": "neutral, momentum falling (K below D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "S&P 500 falls 2.4% as gold and bitcoin slide and only long Treasuries hold up - Quantisnow",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQcEdwa2hqakZSSy1nWDBiVjVXZUhIcXk3cmpoS1UyUWtDR3RBQlMxSXFXOVNvRUl1bUc2MjhSbU5XWnlwR0l2emtrTzJLUFhSc1B3NWlPU1FoQmJfUVhXaHFQME83cW1jcUNrV1NBYnE3SXgtTldIOFlTWHJWcU5DaHJhQW82REJfWUh2X1lCT2U3cTFiNEJaaHI3SkhkUktZM21VS3g3dEZ3M3J1YS01RE9xYw?oc=5"
+    },
+    {
+      "title": "S&P 500 and Nasdaq: Broadcom Rally Helps Stocks Recover After CPI - FXEmpire",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNdkZPVVZSa3ZTQ011azNqM3RSV2ZWLXpKRWU5cHBZQ0JQMF9fN01IOVZzeWdGaFBnYXNuTmFIOUJ2STJZdy1jTFl5NmhDVWJXRDA0MDFzQllOY1A1ajZUemxJbVQ5NXgzaEhqa1pXZHVjSnNzdksyYnpqM3ZaLWR1clJ5NHh6V0syVDBNLWl5dXc5MmRzb2tQUlZwWXRZdmtOeU05eWJQcFNrTFNyMkQ3Xy1wY0xKWXpLSkJnOHQ1d1JKSVk?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 751.28,
+    "sma200": 735.21,
+    "pctTo200": -1.42,
+    "read": "below the 200-day, 50-day above 200-day (long-term uptrend)"
+  },
+  "levels": {
+    "ref": 724.75,
+    "supports": [
+      {
+        "price": 719.59,
+        "touches": 2,
+        "last": "2026-06-26"
+      },
+      {
+        "price": 697.49,
+        "touches": 2,
+        "last": "2026-02-11"
+      },
+      {
+        "price": 692.05,
+        "touches": 4,
+        "last": "2026-11-20"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 733.21,
+        "touches": 4,
+        "last": "2026-11-05"
+      },
+      {
+        "price": 746.82,
+        "touches": 3,
+        "last": "2026-12-02"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": true,
+    "detail": "Nasdaq close 2026-12-09 = 724.75, CNBC previous close = 724.75 (diff 0.00%)"
+  },
+  "lastBar": {
+    "date": "2026-12-10",
+    "open": 717.96,
+    "high": 725.58,
+    "low": 704.87,
+    "close": 705.15,
+    "live": true
+  },
+  "name": "SPY",
+  "clock": {
+    "date": "2026-12-10",
+    "minutes": 905,
+    "inSession": true,
+    "open": 570,
+    "close": 960,
+    "tz": "America/New_York"
+  },
+  "sources": [
+    {
+      "label": "Nasdaq",
+      "url": "https://www.nasdaq.com/market-activity/etf/spy/historical"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/SPY",
+      "check": true
+    },
+    {
+      "label": "Finviz",
+      "url": "https://finviz.com/quote.ashx?t=SPY&p=d"
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=AMEX%3ASPY"
+    }
+  ]
+}

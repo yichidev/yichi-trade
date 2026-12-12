@@ -1,0 +1,95 @@
+{
+  "fetchedAt": "2026-12-10T20:05:16.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "WAITING",
+    "price": 126.23,
+    "line": 142.46,
+    "distancePct": -11.39,
+    "support": 124.5
+  },
+  "stoch": {
+    "k": 61.47,
+    "d": 62.24,
+    "read": "neutral, momentum falling (K below D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "Nvidia stock wipes out all gains from Jensen Huang's return as CEO - Quartz",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1FTDRiVkoyNHBjWl81REFhT1dwNjFBTmlmVENDVTV6THZSWlN5V19FMDRFbkdIb19OZ2VGOXZwSnRJX3l3bF90Z1ppdUdQZWFmR3F5a3R4YmJ6U3o1bUxpeld2TWg3M0M5Z3l3dFU3NV9TQQ?oc=5"
+    },
+    {
+      "title": "NVIDIA Falls 5% and Is Down 30% in a Month as Bloomberg Says Nscale’s Cash Crunch Is Hitting Market Sentiment - The Globe and Mail",
+      "url": "https://news.google.com/rss/articles/CBMimwJBVV95cUxOT1ZXZU92Y1MwZlhOa3lYdEN4cTJKN0FXSTFJVmF2YWtDNGJrTXp0cXR6MHBEZ0VCbUNNZlpQVnJzVHowUDRJZDZhUm1lWGk5ZTd2TVVzQjBEcml2c0ZZdkc4Z2R3Tk1GWHAwV2xEUVZ1S1BoajZLc3dhUHFRT2lEenlzSEV2OFBnOXVIb0RWSlJ1akh6MjZpNjBWd0hJZmFuVklLeEswcExTSk9nYlJOdWcwX2NFQUZIQ3YwLU5WMWZtNzBlU2pMOE1vSkFYS1VXTE1wRzJnV2lmVlpVeWhqZ0pCNWNxeVVwTThKWnJqcXphY1lDNkVPeUVVZG9QNWxfemtEeDkxWU9ZbWJhaEQxZ2t2RWJBMmotU1VB?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 188.96,
+    "sma200": 200.87,
+    "pctTo200": -33.88,
+    "read": "below the 200-day, 50-day below 200-day (long-term weak)"
+  },
+  "levels": {
+    "ref": 132.82,
+    "supports": [
+      {
+        "price": 124.5,
+        "touches": 1,
+        "last": "2026-11-20"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 164.27,
+        "touches": 1,
+        "last": "2026-03-30"
+      },
+      {
+        "price": 171.27,
+        "touches": 2,
+        "last": "2026-11-23"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": true,
+    "detail": "Nasdaq close 2026-12-09 = 132.82, CNBC previous close = 132.82 (diff 0.00%)"
+  },
+  "lastBar": {
+    "date": "2026-12-10",
+    "open": 130.74,
+    "high": 132.89,
+    "low": 125.41,
+    "close": 126.23,
+    "live": true
+  },
+  "name": "NVDA",
+  "clock": {
+    "date": "2026-12-10",
+    "minutes": 905,
+    "inSession": true,
+    "open": 570,
+    "close": 960,
+    "tz": "America/New_York"
+  },
+  "sources": [
+    {
+      "label": "Nasdaq",
+      "url": "https://www.nasdaq.com/market-activity/stocks/nvda/historical"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/NVDA",
+      "check": true
+    },
+    {
+      "label": "Finviz",
+      "url": "https://finviz.com/quote.ashx?t=NVDA&p=d"
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA"
+    }
+  ]
+}
