@@ -57,6 +57,8 @@ A **floor** (support) is a price where the stock turned up before; a **ceiling**
 
 More touches = more people watch that level. A level is a **zone**: wicks 1–2% through it are normal, only the close counts.
 
+**Lower lows:** every new lower low means "don't hurry". Buying then is catching a falling knife: you can, but in small amounts, knowing it may go lower. Wait for a higher low + a trend-line break to add more.
+
 ## 5. Chart colours (picture 1)
 
 | Colour | Meaning |
