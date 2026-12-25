@@ -1,0 +1,101 @@
+{
+  "fetchedAt": "2026-12-25T03:52:11.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "WAITING",
+    "price": 2120,
+    "line": 2252.65,
+    "distancePct": -5.89,
+    "support": 2022.5
+  },
+  "stoch": {
+    "k": 63.85,
+    "d": 69.23,
+    "read": "neutral, momentum falling (K below D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "Key facts: TSMC sees $52.3-$54.3B Q4 revenue; January report planned; ARK buys 25,733 shares - TradingView",
+      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOS0pqVThralhXX2pWb0ZMQlgxUUF3XzJPVVlyM0lGdnJLZldFMjRlSWEwNUpaNjkxZ3Y3LTFKRmJzUTBjeUpmbW1qVWJqd3o4S2t4ekd2UFNuWEZ2aHJMSDZBd25ZZU5CZVJSbmNhLURQYVVHQ2U3cEYydUNFdVlwbHVteTR6RlUyUVJtR3BHMzB5QngwZmNOV1RQR0RBZWxVczRlRnFKa1R5aDk5Y2QwMDNnMXhzTVlvSFJ6ZGRPYWFOVmZOS1VYdkVISVJnOEdnRDMtUk5TSV9nM29CQ25zak5rNA?oc=5"
+    },
+    {
+      "title": "TSMC to Hold Fourth-Quarter 2026 Earnings Conference Jan. 14, 2027 - TipRanks",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOdGRIOWtOOVQxRWYzU2VJQTRnUnRvMnB4b0pRSWlPR2JLWkw1YWM1bFlXOUpfeDlTMHRSMWVfdHhmdnNIdzFsSXVxVkF6WDl3V2dwUFVleWN5M183M05Wa2hGRU9uNEVkeGZwZFdrZ3dtNGNQY2ZZTVRvSjhhNjc1MWJoQ3ZCTk83eFZHTVE0OHdCby1BazVUMFBnaG1IUzJzMHNsVEs0Y3RGN3F2WDVnUzlUUUZXYkU?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 2232.3,
+    "sma200": 2263.25,
+    "pctTo200": -6.33,
+    "read": "below the 200-day, 50-day below 200-day (long-term weak)"
+  },
+  "levels": {
+    "ref": 2120,
+    "supports": [
+      {
+        "price": 2100,
+        "touches": 1,
+        "last": "2026-04-15"
+      },
+      {
+        "price": 2022.5,
+        "touches": 2,
+        "last": "2026-11-06"
+      },
+      {
+        "price": 1965,
+        "touches": 2,
+        "last": "2026-12-16"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 2191.67,
+        "touches": 3,
+        "last": "2026-07-29"
+      },
+      {
+        "price": 2290,
+        "touches": 1,
+        "last": "2026-07-17"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": false,
+    "detail": "TWSE close 2026-12-24 = 2120, CNBC previous close = 2065 (diff 2.59%)"
+  },
+  "lastBar": {
+    "date": "2026-12-24",
+    "open": 2100,
+    "high": 2140,
+    "low": 2095,
+    "close": 2120,
+    "live": false
+  },
+  "name": "TSMC 2330.TW",
+  "clock": {
+    "date": "2026-12-25",
+    "minutes": 712,
+    "inSession": true,
+    "open": 540,
+    "close": 810,
+    "tz": "Asia/Taipei"
+  },
+  "sources": [
+    {
+      "label": "TWSE",
+      "url": "https://www.twse.com.tw/en/trading/historical/stock-day.html"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/2330-TW",
+      "check": true
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=TWSE%3A2330"
+    }
+  ]
+}

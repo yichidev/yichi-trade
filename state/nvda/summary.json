@@ -1,0 +1,100 @@
+{
+  "fetchedAt": "2026-12-25T19:07:27.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "BROKEN_OUT",
+    "price": 141.83,
+    "line": 115.37,
+    "distancePct": 22.94,
+    "support": 124.5
+  },
+  "stoch": {
+    "k": 92.65,
+    "d": 92.65,
+    "read": "overbought, momentum falling (K below D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "Nvidia Stock (NVDA) Is Down 24% in 2026, With 4 Days Left - FourWeekMBA",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPRTJZTDlIeTl0SmJoY09JTjBuMVlIdXg2QTMyX0IyOGpoRVd5ZmdQVXlMTmNWdk8wQkFQOXRMWUY5SWFCYnFpZ2RqdnBBZ203eE9yd2RHSEdMWGNydFdmQVZqNElTUVZrVGI3azkxaDNSb1piVUFHb1ZDLXpCT1pHM3NUYTJJUlE0WVJNd0N6UFNJdUphUkJfaE1tQVQ?oc=5"
+    },
+    {
+      "title": "‘We’re Essentially Going to Be Renting the Product,’ Says Jensen Huang. NVIDIA Is Up 15% in a Week. Here’s What It Means for a 65-Year-Old With $150,000 in NVDA - Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQbG1CQTlxTHJGc3FNcVVyclI4aVNxYkpmWWFBZjl2OVUzREhFc1ZPTzV3RGh6M1duR3RsX0k4VXRCMGxQemIxMy1NUVB6WTlmQVRtYkdJUU1UWTZya2dmQTcwbDduOFVMUm5mV2dMVFRkZ1NEUHBIejJvVVNPSElCMGljRllJTnItN2RXdDVMSG1kNW8tdGVwdUxHRzN0eWdyaFpCWE5B?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 167.21,
+    "sma200": 198.07,
+    "pctTo200": -28.39,
+    "read": "below the 200-day, 50-day below 200-day (long-term weak)"
+  },
+  "levels": {
+    "ref": 141.83,
+    "supports": [
+      {
+        "price": 124.5,
+        "touches": 1,
+        "last": "2026-11-20"
+      },
+      {
+        "price": 118.25,
+        "touches": 1,
+        "last": "2026-12-16"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 164.27,
+        "touches": 1,
+        "last": "2026-03-30"
+      },
+      {
+        "price": 171.27,
+        "touches": 2,
+        "last": "2026-11-23"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": false,
+    "detail": "Nasdaq close 2026-12-24 = 141.83, CNBC previous close = 140.81 (diff 0.72%)"
+  },
+  "lastBar": {
+    "date": "2026-12-24",
+    "open": 140.02,
+    "high": 143.5684,
+    "low": 139.88,
+    "close": 141.83,
+    "live": false
+  },
+  "name": "NVDA",
+  "clock": {
+    "date": "2026-12-25",
+    "minutes": 847,
+    "inSession": true,
+    "open": 570,
+    "close": 960,
+    "tz": "America/New_York"
+  },
+  "sources": [
+    {
+      "label": "Nasdaq",
+      "url": "https://www.nasdaq.com/market-activity/stocks/nvda/historical"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/NVDA",
+      "check": true
+    },
+    {
+      "label": "Finviz",
+      "url": "https://finviz.com/quote.ashx?t=NVDA&p=d"
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA"
+    }
+  ]
+}
