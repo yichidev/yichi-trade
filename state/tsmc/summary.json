@@ -1,0 +1,101 @@
+{
+  "fetchedAt": "2027-01-01T01:29:22.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "WAITING",
+    "price": 2150,
+    "line": 2223.6,
+    "distancePct": -3.31,
+    "support": 2100
+  },
+  "stoch": {
+    "k": 88.45,
+    "d": 82.74,
+    "read": "overbought, momentum rising (K above D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "Taiwan Semiconductor Falls 240 Points on Year-End Close; Jan. 14 Earnings Call Seen as Key to Taiwan Weighted Index Hitting 50,000 - BigGo Finance",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9mcy0xN0lTQ0xpUl9CYUNwb1ZYbmF4SEZiMWtFTFU2dkVwbzVia1prcHdWSTFVSnRaSWsxVm5fbFYzNXhyX2ZuYnBrU2hFT0d2Nnh0SktUT2dISkhuTXJiTDdvTWdzazVCZEkybmo5cGljOHlDanc?oc=5"
+    },
+    {
+      "title": "Is Taiwan Semiconductor Manufacturing (TWSE:2330) Gaining Pricing Power And Investor Backing? - Simply Wall St",
+      "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxON3RIMVlUQ2RBcENVd0VvZkpFU0lDWmRqS0dGOHZ5YTVteXJhdmZrUnc2cE1CQklfVXBQWmh6R1ZFTFdCcVR4VDhkWTQ0Y2dfTWVlZ0trQ3JyaktPZmQ2NWJqYnA2Wng4TEpGSHZEcUFKZUhpaElUa2dEU2RrOTlsM0IxY3ZzQk1JdGVMTXNJdWVkWkUzdkJVLWIybFA2SHNJVGQ3YzFKN3RQaU1ybERGUHB4Vnd6eTNocGEySGVnZUIycXhmYUdpRVluejUxS01oMHRBanlUaHNBVTZHQjFsQkItTFdjd3U3NUYwNVVkeGZlV3BYSmd30gH8AUFVX3lxTE84NWctWk1waEZCVGk2UzFpdlhGTHFsSnRlYjVTYmQ2TjBwclFPOXVKaXdjOXVoNXVBVGtaVGdyVTV3LTZTNnIzck1xdnMtZlZQa1NEaUN0UmZKWGRZTmJHS0VVQktNaENDWEE2eXlHV3BzeHloUGk4cENNOWd5Wm1NU2Q1UEJmMEEwRHB4YllsOFhpbXRTX2VoaDJSd0l2Q1RFV0NiMzhWWW1Lby1GNmpFRGY3eDNuQWh2RE05bDEwZ0hIcTlxYUFqMU5GSVF5cm9JbkpaWVhXUVFJOWVaOUttNHJNS21sRTFvMURhRkVYVGdxaTFuVENTQW54VA?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 2208.6,
+    "sma200": 2268.73,
+    "pctTo200": -5.23,
+    "read": "below the 200-day, 50-day below 200-day (long-term weak)"
+  },
+  "levels": {
+    "ref": 2150,
+    "supports": [
+      {
+        "price": 2100,
+        "touches": 1,
+        "last": "2026-04-15"
+      },
+      {
+        "price": 2022.5,
+        "touches": 2,
+        "last": "2026-11-06"
+      },
+      {
+        "price": 1965,
+        "touches": 2,
+        "last": "2026-12-16"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 2193.75,
+        "touches": 4,
+        "last": "2026-12-21"
+      },
+      {
+        "price": 2290,
+        "touches": 1,
+        "last": "2026-07-17"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": false,
+    "detail": "TWSE close 2026-12-31 = 2150, CNBC previous close = 2175 (diff 1.16%)"
+  },
+  "lastBar": {
+    "date": "2026-12-31",
+    "open": 2140,
+    "high": 2165,
+    "low": 2135,
+    "close": 2150,
+    "live": false
+  },
+  "name": "TSMC 2330.TW",
+  "clock": {
+    "date": "2027-01-01",
+    "minutes": 569,
+    "inSession": true,
+    "open": 540,
+    "close": 810,
+    "tz": "Asia/Taipei"
+  },
+  "sources": [
+    {
+      "label": "TWSE",
+      "url": "https://www.twse.com.tw/en/trading/historical/stock-day.html"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/2330-TW",
+      "check": true
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=TWSE%3A2330"
+    }
+  ]
+}

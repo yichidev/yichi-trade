@@ -1,0 +1,105 @@
+{
+  "fetchedAt": "2027-01-01T20:37:25.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "BROKEN_OUT",
+    "price": 723.41,
+    "line": 704.24,
+    "distancePct": 2.72,
+    "support": 719.59
+  },
+  "stoch": {
+    "k": 77.1,
+    "d": 87,
+    "read": "neutral, momentum falling (K below D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "The S&P 500 Just Fell 4 Months in a Row to End the Year. That Hasn't Happened Since 1941 - AOL.com",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9NRzU1V3RITlBYRE9ac05wQkprYmVwbVM5LTAzSG1xOEFLM19hZ2Z0dGZ4d2hEbExUdFVLdTVIMW9sckNFN2d3WHczVUpZNDA2eGpJV09xOHUtRV9MT2ZabVc2RkM4aVEyUlBDMDVR?oc=5"
+    },
+    {
+      "title": "History Says This ETF Could Make You a Millionaire. Here's How. - The Motley Fool",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPNlhTMHpuQWYyMVZPNFlzbjdNY0ktZlRHd3d1NUhWV1lNTDltQURMUzU1b00wTUFTMVE5TmYtZk9icFFGYWJBTmw2MnR2VUhkX1pOWW9lQlNQMXdwcVBMMi1DNmdxVGRwRlFYd3hJaGgzUHhoRTJEOUV3MFJVS1M2akg0VnVfZWZJYWtoNF9KV2locEhETkNhcWc1blI1a0ZycHJWbXJR?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 735.76,
+    "sma200": 738.34,
+    "pctTo200": -2.02,
+    "read": "below the 200-day, 50-day below 200-day (long-term weak)"
+  },
+  "levels": {
+    "ref": 723.41,
+    "supports": [
+      {
+        "price": 719.59,
+        "touches": 2,
+        "last": "2026-06-26"
+      },
+      {
+        "price": 697.49,
+        "touches": 2,
+        "last": "2026-02-11"
+      },
+      {
+        "price": 691.07,
+        "touches": 4,
+        "last": "2026-12-16"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 733.21,
+        "touches": 4,
+        "last": "2026-11-05"
+      },
+      {
+        "price": 746.82,
+        "touches": 3,
+        "last": "2026-12-02"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": false,
+    "detail": "Nasdaq close 2026-12-31 = 723.41, CNBC previous close = 729.61 (diff 0.86%)"
+  },
+  "lastBar": {
+    "date": "2026-12-31",
+    "open": 728.3,
+    "high": 729.1799,
+    "low": 718.71,
+    "close": 723.41,
+    "live": false
+  },
+  "name": "SPY",
+  "clock": {
+    "date": "2027-01-01",
+    "minutes": 937,
+    "inSession": true,
+    "open": 570,
+    "close": 960,
+    "tz": "America/New_York"
+  },
+  "sources": [
+    {
+      "label": "Nasdaq",
+      "url": "https://www.nasdaq.com/market-activity/etf/spy/historical"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/SPY",
+      "check": true
+    },
+    {
+      "label": "Finviz",
+      "url": "https://finviz.com/quote.ashx?t=SPY&p=d"
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=AMEX%3ASPY"
+    }
+  ]
+}

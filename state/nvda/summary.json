@@ -1,0 +1,100 @@
+{
+  "fetchedAt": "2027-01-01T20:37:14.000Z",
+  "events": [],
+  "snapshot": {
+    "phase": "BROKEN_OUT",
+    "price": 134.85,
+    "line": 102.58,
+    "distancePct": 31.46,
+    "support": 124.5
+  },
+  "stoch": {
+    "k": 82.02,
+    "d": 90.27,
+    "read": "overbought, momentum falling (K below D)",
+    "signal": null
+  },
+  "news": [
+    {
+      "title": "Jensen Huang Nvidia Stock Donation Reaches $305, as S&P Sees 64% NVDA Upside in 2027 - FXLeaders",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOTnJ6TXlpRVI2dl9tUnBEM3pmWXV5WjlxMms4VHB3V2FuT2FwRWoySlY4NExEUW0waVlBaGZfM1VaWU9YUnRHeUEwUmc0VmtrTElqVmQ5aEZGTDZQXzdIRDJHU1JHU2FXRzczWFFjZ3MtQldIZE8zVzFQbFR0dUJrZnFHck9IdndoRDJCbXIxT0Y2c183ZThGX2VveUo0NUZMNXY1cGJqTjFLQXdYajlBUldwMFU2aWpabUVwNzh5WGo?oc=5"
+    },
+    {
+      "title": "Nvidia Stock Price Forecast — NVDA ($134.85) $164 Upside Target on $130B Revenue Guide, China Chip Law - TradingNEWS",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOUk1La0I4QjRMMDN5Rm92RUgzYi1iMks0aGo3Nmh6SXhwdzU4NEhoYkJuQ3M0X2YyRGZnT09SYk1YUFVYczlXbTdtM2hxb1RoTVVjeXZNbXIzTTRNZU1STjkyeDFsd205aDdDR08ycVdlaEQzbjg3UHBjdnVSSWx5RWNnUFBEbmkwbGRLY0huV1k4c19HZkwycFZja29US2VEZjgxNkFoaURjQWtubmZWdjFDU3JNRWs?oc=5"
+    }
+  ],
+  "longTerm": {
+    "sma50": 160.98,
+    "sma200": 197.19,
+    "pctTo200": -31.62,
+    "read": "below the 200-day, 50-day below 200-day (long-term weak)"
+  },
+  "levels": {
+    "ref": 134.85,
+    "supports": [
+      {
+        "price": 124.5,
+        "touches": 1,
+        "last": "2026-11-20"
+      },
+      {
+        "price": 118.25,
+        "touches": 1,
+        "last": "2026-12-16"
+      }
+    ],
+    "resistances": [
+      {
+        "price": 145.93,
+        "touches": 1,
+        "last": "2026-12-21"
+      },
+      {
+        "price": 164.27,
+        "touches": 1,
+        "last": "2026-03-30"
+      }
+    ]
+  },
+  "dataCheck": {
+    "ok": false,
+    "detail": "Nasdaq close 2026-12-31 = 134.85, CNBC previous close = 136.67 (diff 1.35%)"
+  },
+  "lastBar": {
+    "date": "2026-12-31",
+    "open": 135.45,
+    "high": 136.64,
+    "low": 133.91,
+    "close": 134.85,
+    "live": false
+  },
+  "name": "NVDA",
+  "clock": {
+    "date": "2027-01-01",
+    "minutes": 937,
+    "inSession": true,
+    "open": 570,
+    "close": 960,
+    "tz": "America/New_York"
+  },
+  "sources": [
+    {
+      "label": "Nasdaq",
+      "url": "https://www.nasdaq.com/market-activity/stocks/nvda/historical"
+    },
+    {
+      "label": "CNBC",
+      "url": "https://www.cnbc.com/quotes/NVDA",
+      "check": true
+    },
+    {
+      "label": "Finviz",
+      "url": "https://finviz.com/quote.ashx?t=NVDA&p=d"
+    },
+    {
+      "label": "TradingView",
+      "url": "https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA"
+    }
+  ]
+}
